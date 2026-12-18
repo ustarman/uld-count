@@ -216,6 +216,8 @@ main{padding-top:6px}
 #pad{background:rgba(0,0,0,.7)}#pad .box{background:light-dark(#ffffff,#1e2b25);border:2px solid var(--em);box-shadow:0 16px 48px rgba(0,0,0,.55)}#pad .keys button:not(.ok):not(.del),#pad .locs button:not(.on){background:light-dark(#e9efec,#33443c)}/* brendon: pop-up must stand out from the page */
 #pad .lab{font-size:22px!important;font-weight:700;color:var(--ink)!important;margin-bottom:8px!important}
 </style>
+<script>/* show any script error on screen, so a problem on an old iPad can be photographed */
+window.addEventListener('error',function(e){var d=document.getElementById('jserr');if(!d){d=document.createElement('div');d.id='jserr';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#c2264b;color:#fff;font:14px/1.4 monospace;padding:10px;border-radius:8px;white-space:pre-wrap';(document.body||document.documentElement).appendChild(d)}d.textContent+='Error: '+e.message+' (line '+e.lineno+':'+e.colno+')\n'});</script>
 <script>/* Safari before 17.5 (iPadOS 17.3 etc.) has no light-dark(): swap in the right colour */
 (function(){if(window.CSS&&CSS.supports('color','light-dark(#000,#fff)'))return;
 var st=document.querySelector('style'),src=st.textContent,mq=matchMedia('(prefers-color-scheme: dark)');

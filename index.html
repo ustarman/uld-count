@@ -222,6 +222,7 @@ main{padding-top:6px}
 /* Confirm sits top right (brendon 19 Dec: less scrolling); phones keep it in the fixed bottom bar */
 #next2{display:none}
 @media(max-width:600px){.sechead .topgo{display:none}#next2{display:block}}
+.scope[hidden]{display:none!important}
 </style>
 <script>/* show any script error on screen, so a problem on an old iPad can be photographed */
 window.addEventListener('error',function(e){var d=document.getElementById('jserr');if(!d){d=document.createElement('div');d.id='jserr';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#c2264b;color:#fff;font:14px/1.4 monospace;padding:10px;border-radius:8px;white-space:pre-wrap';(document.body||document.documentElement).appendChild(d)}d.textContent+='Error: '+e.message+' (line '+e.lineno+':'+e.colno+')\n'});</script>
@@ -238,7 +239,7 @@ apply();mq.addEventListener?mq.addEventListener('change',apply):mq.addListener(a
   <input type="date" id="date" aria-label="Shift date">
   <select id="round" aria-label="Count round"></select>
 </header>
-<div class="scope" id="scope"></div>
+<div class="scope" id="scope" hidden></div><!-- pink info bar removed (brendon 19 Dec: only what staff need on screen) -->
 <nav class="tabs" id="tabs"></nav>
 <main id="app"></main>
 <div class="toast" id="toast"></div>

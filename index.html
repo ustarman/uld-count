@@ -238,7 +238,7 @@ apply();mq.addEventListener?mq.addEventListener('change',apply):mq.addListener(a
 <div id="find" hidden><div class="box" role="dialog" aria-label="Find destination"><div class="fhead"><input id="fq" type="search" placeholder="Type a destination, for example Mackay" autocomplete="off"><button id="fclose">Close</button></div><div class="flist" id="flist"></div></div></div>
 <div id="pad" hidden><div class="box" role="dialog" aria-label="Number pad"><div class="lab" id="padlab"></div><div class="locs" id="padlocs"></div><div class="val" id="padval"></div><div class="keys"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="C">Clear</button><button data-k="0">0</button><button data-k="B" aria-label="Delete">&#9003;</button><button class="ok" data-k="OK">Done</button></div></div></div>
 <script>
-{
+(function(){ /* function scope, not a bare block: old Safari (iPadOS 17) could not see block consts from block functions */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='uldcount.v1';
@@ -620,7 +620,7 @@ function start(data){
 }
 window.claude?.hot?.snapshot?.(()=>({S}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-}
+})();
 </script>
 </body>
 </html>

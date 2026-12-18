@@ -50,7 +50,7 @@ main{padding:12px max(16px,2vw,env(safe-area-inset-right)) 24px max(16px,2vw,env
 .dests .dband.v{padding:5px 3px!important;writing-mode:vertical-lr;white-space:nowrap;display:block;font-size:13px;padding:5px 3px}
 .dband{border-radius:8px 8px 0 0;padding:4px 4px;font-weight:600;font-size:14px;letter-spacing:-.01em;line-height:1.15;display:flex;align-items:flex-start;text-align:left;overflow:hidden}
 @container (max-width:600px){.dband{font-size:13px;padding:5px 3px}}
-.grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;touch-action:none;user-select:none;-webkit-user-select:none;padding:6px;background:#f3d34a;border-radius:10px}
+.grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;padding:6px;background:#f3d34a;border-radius:10px}
 :root .grid{background:light-dark(#f3d34a,#6b5a12)}
 .c{position:relative;aspect-ratio:1/0.58;border-radius:6px;background:var(--bg);display:grid;place-items:center;font-weight:800;font-size:clamp(18px,2.6vw,30px)}
 .c i{position:absolute;inset:auto 0 0 0;border-radius:0 0 6px 6px;opacity:.9}
@@ -215,6 +215,7 @@ main{padding-top:6px}
 @media (min-width:600px){#pad{align-items:center}#pad .box{border-radius:18px;padding-bottom:14px}}/* brendon: pop-up in the middle, not at the bottom */
 #pad{background:rgba(0,0,0,.7)}#pad .box{background:light-dark(#ffffff,#1e2b25);border:2px solid var(--em);box-shadow:0 16px 48px rgba(0,0,0,.55)}#pad .keys button:not(.ok):not(.del),#pad .locs button:not(.on){background:light-dark(#e9efec,#33443c)}/* brendon: pop-up must stand out from the page */
 #pad .lab{font-size:22px!important;font-weight:700;color:var(--ink)!important;margin-bottom:8px!important}
+.grid .c.hold{outline:4px solid var(--emd);outline-offset:-2px}
 </style>
 <script>/* show any script error on screen, so a problem on an old iPad can be photographed */
 window.addEventListener('error',function(e){var d=document.getElementById('jserr');if(!d){d=document.createElement('div');d.id='jserr';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#c2264b;color:#fff;font:14px/1.4 monospace;padding:10px;border-radius:8px;white-space:pre-wrap';(document.body||document.documentElement).appendChild(d)}d.textContent+='Error: '+e.message+' (line '+e.lineno+':'+e.colno+')\n'});</script>
@@ -492,12 +493,24 @@ function pushUndo(s){(undo[s.id]||(undo[s.id]=[])).push(cells(s).slice());if(und
 function setCell(i,val){const s=sec(),c=cells(s);if(c[i]===val)return;c[i]=val;const el=$('grid').children[i];const pr=prevRound();el.outerHTML=cellHTML(s,i,c,pr&&pr.cells[s.id])}
 function dragVal(i){const s=sec();return S.mode==='erase'?0:S.mode==='x'?(drag.sv<0?0:-1):maxT(s,i)}
 function refreshSide(){const s=sec();const side=document.querySelector('.tot');if(!side)return;const tmp=document.createElement('div');tmp.innerHTML=viewCount();side.replaceWith(tmp.querySelector('.tot'));head();save()}
+/* Finger: a quick swipe scrolls the page; press and hold about 0.3 s, then drag to fill (brendon 19 Dec).
+   Tap still cycles the tiers. Mouse/pen: drag at once, as before. */
+const HOLD=300;let holdT=null;
+function endDrag(){clearTimeout(holdT);holdT=null;document.querySelectorAll('#grid .c.hold').forEach(x=>x.classList.remove('hold'));
+  if(drag){const s=sec(),c=cells(s),u=undo[s.id];if(u&&u.length&&u[u.length-1].join()===c.join())u.pop()}drag=null}
 document.addEventListener('pointerdown',e=>{
-  const c=e.target.closest('#grid .c');if(!c)return;e.preventDefault();if(c.dataset.na)return;
-  const i=+c.dataset.i;pushUndo(sec());drag={i,last:i,moved:false,sv:cells(sec())[i]};
+  const c=e.target.closest('#grid .c');if(!c)return;if(e.pointerType!=='touch')e.preventDefault();if(c.dataset.na)return;
+  const i=+c.dataset.i;pushUndo(sec());
+  const touch=e.pointerType==='touch';
+  drag={i,last:i,moved:false,sv:cells(sec())[i],touch,armed:!touch,x:e.clientX,y:e.clientY};
+  if(touch){clearTimeout(holdT);holdT=setTimeout(()=>{if(drag&&drag.touch){drag.armed=true;c.classList.add('hold')}},HOLD)}
 });
+/* once armed, stop the page from scrolling while the finger fills cells */
+document.addEventListener('touchmove',e=>{if(drag&&drag.armed)e.preventDefault()},{passive:false});
 document.addEventListener('pointermove',e=>{
-  if(!drag)return;const el=document.elementFromPoint(e.clientX,e.clientY);const c=el&&el.closest('#grid .c');if(!c||c.dataset.na)return;const i=+c.dataset.i;if(i===drag.last)return;
+  if(!drag)return;
+  if(!drag.armed){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>10)endDrag();return}/* moved before the hold: it is a scroll */
+  const el=document.elementFromPoint(e.clientX,e.clientY);const c=el&&el.closest('#grid .c');if(!c||c.dataset.na)return;const i=+c.dataset.i;if(i===drag.last)return;
   if(!drag.moved){drag.moved=true;setCell(drag.i,dragVal(drag.i))}
   drag.last=i;setCell(i,dragVal(i));refreshSide();
 });
@@ -508,10 +521,9 @@ document.addEventListener('pointerup',()=>{
     else if(S.mode==='x')setCell(i,c[i]<0?0:-1);
     else{const m=maxT(s,i);setCell(i,c[i]<0?1:(c[i]+1)%(m+1))}
   }
-  const u=undo[s.id];if(u&&u.length&&u[u.length-1].join()===c.join())u.pop();
-  drag=null;refreshSide();
+  endDrag();refreshSide();
 });
-document.addEventListener('pointercancel',()=>{drag=null});
+document.addEventListener('pointercancel',()=>{endDrag();refreshSide()});
 
 let padT=null,padMode='n',padKey='';
 const xlLab=v=>!v?'This section':v==='sun'?'Sun Con':v==='in'?'Inside':v;

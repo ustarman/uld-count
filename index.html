@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex, nofollow">
+<title>ULD count</title>
+<meta name="claude:search" content="A tablet app for counting stacked cages (ULDs) on a dispatch dock. Staff drag a finger across a floor grid shaped like each dock section to fill cells, tap to set 1 to 4 tiers, then confirm and move to the next section. Includes overflow entry by door, a per-destination summary to copy, weekday and Sunday presets, and destination nicknames. White, emerald and pale pink, with large touch buttons.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0f0d,#e8f4ee);--mute:light-dark(#5b6661,#93a89e);--em:#00a86b;--emd:light-dark(#007a4e,#3fd69a);--pk:light-dark(#ffd6e0,#4a2230);--pki:light-dark(#7a1f38,#ffd6e0);--line:light-dark(#d9e2dd,#1d3a2d);--card:light-dark(#f4f8f6,#0a2018);--bad:light-dark(#c2264b,#ff8fa8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,select,input{font:inherit;color:inherit}
+button{touch-action:manipulation;min-height:44px;border:0;border-radius:10px;padding:0 16px;background:var(--card);cursor:pointer;font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+button.on{background:var(--ink);color:var(--bg)}
+button.go{background:var(--em);color:#fff;font-size:20px;font-weight:800;min-height:60px;padding:0 28px}
+button.pk{background:var(--pk);color:var(--pki)}
+select,input{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg)}
+header{background:var(--em);color:#fff;padding:max(10px,env(safe-area-inset-top)) max(16px,2vw,env(safe-area-inset-right)) 10px max(16px,2vw,env(safe-area-inset-left));display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+header h1{font-size:26px;line-height:1.05;margin:0;font-weight:800;margin-right:auto}
+header .seg{display:flex;gap:4px;background:rgba(0,0,0,.18);padding:4px;border-radius:12px;flex-wrap:wrap}
+header .seg button{background:transparent;color:#fff;min-height:40px;padding:0 12px}
+header .seg button.on{background:#fff;color:#004d31}
+header select,header input{background:#fff;color:#0b0f0d;border:0}
+.scope{background:var(--pk);color:var(--pki);padding:8px max(16px,2vw);font-weight:600;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.scope b{font-size:18px}
+.scope .net{margin-left:auto}
+nav.tabs{display:flex;gap:6px;padding:10px max(16px,2vw) 0;flex-wrap:wrap}
+main{padding:12px max(16px,2vw,env(safe-area-inset-right)) 24px max(16px,2vw,env(safe-area-inset-left));max-width:1400px;margin:0 auto}
+.count{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.count{grid-template-columns:minmax(0,1fr)}}
+.sechead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:8px}
+.sechead h2{font-size:clamp(28px,3.4vw,42px);line-height:1.05;margin:0;font-weight:800}
+.row .cm{grid-column:2/-1;margin-top:6px}.row .cm input{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line,#ccc);border-radius:10px;box-sizing:border-box}
+.sechead h2.lg{font-size:clamp(20px,2.4vw,30px)}
+.sechead span{color:var(--mute)}
+.modes{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.dests{display:grid;--g:5px;gap:var(--g);margin-bottom:4px;padding:0 var(--g)!important}
+.dests .dband{margin:0 calc(var(--g) / -2)}.dests .dband:first-child{margin-left:calc(-1 * var(--g))}.dests .dband:last-child{margin-right:calc(-1 * var(--g))}
+.dests,.tot{container-type:inline-size}
+.item.lay{display:block}.item.lay>*+*{margin-top:8px}.item.lay .line label{display:inline-flex;align-items:center;gap:6px}
+.sdl{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.sd{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:10px;padding:4px;background:var(--bg)}.sd button{min-width:36px;padding:0 6px;background:var(--card);border:1px solid var(--line)}.sd button:disabled{opacity:.35}.sd select{max-width:200px;min-width:0;flex:1 1 80px}.sd{max-width:100%;min-width:0;flex-wrap:wrap}
+.dests .dband.s{font-size:12px;padding:4px 3px}
+.dests .dband.v{padding:5px 3px!important;writing-mode:vertical-lr;white-space:nowrap;display:block;font-size:13px;padding:5px 3px}
+.dband{border-radius:8px 8px 0 0;padding:4px 4px;font-weight:600;font-size:14px;letter-spacing:-.01em;line-height:1.15;display:flex;align-items:flex-start;text-align:left;overflow:hidden}
+@container (max-width:600px){.dband{font-size:13px;padding:5px 3px}}
+.grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;touch-action:none;user-select:none;-webkit-user-select:none;padding:6px;background:#f3d34a;border-radius:10px}
+:root .grid{background:light-dark(#f3d34a,#6b5a12)}
+.c{position:relative;aspect-ratio:1/0.58;border-radius:6px;background:var(--bg);display:grid;place-items:center;font-weight:800;font-size:clamp(18px,2.6vw,30px)}
+.c i{position:absolute;inset:auto 0 0 0;border-radius:0 0 6px 6px;opacity:.9}
+.c b{position:relative}
+.c small{position:absolute;top:3px;right:5px;font-size:13px;font-weight:600;color:var(--mute)}
+.c.ext{background:var(--bg);--y:light-dark(#e2bf1f,#8a7516)}
+.c.ext::after,.c.ext::before,.c.ext u{content:"";position:absolute;pointer-events:none}
+.c.ext::after{top:0;bottom:calc(-1 * var(--g));right:calc(-1 * var(--g));width:var(--g);background:repeating-linear-gradient(to bottom,var(--y) 0 8px,transparent 8px 14px)}
+.c.ext::before{left:0;right:calc(-1 * var(--g));bottom:calc(-1 * var(--g));height:var(--g);background:repeating-linear-gradient(to right,var(--y) 0 8px,transparent 8px 14px)}
+.c.ext u{top:0;bottom:calc(-1 * var(--g));left:calc(-1 * var(--g));width:var(--g);background:repeating-linear-gradient(to bottom,var(--y) 0 8px,transparent 8px 14px)}
+.grid{--g:5px;gap:var(--g)!important;padding:var(--g)!important;background:none!important}
+.c:not(.ext){box-shadow:0 0 0 var(--g) light-dark(#f3d34a,#6b5a12)}
+.c.ghost b{color:var(--mute);opacity:.45}
+.c.x{background:repeating-linear-gradient(135deg,var(--card) 0 8px,var(--line) 8px 16px);color:var(--mute);font-size:14px}
+.c.f2::after{content:"2";position:absolute;left:5px;top:3px;font-size:13px;font-weight:600;color:var(--mute)}
+.gfoot{display:flex;justify-content:space-between;color:var(--mute);font-size:14px;margin-top:4px}
+.side{display:grid;gap:12px}
+.tot{background:var(--card);border-radius:14px;padding:12px 14px}
+.tot h3{margin:0 0 6px;font-size:16px;color:var(--mute);font-weight:600}
+.row{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.row .nm{font-weight:600}.big{text-align:right}.adds{grid-column:2/5;display:flex;flex-wrap:wrap;gap:6px}
+.achip,.addb{min-height:40px;padding:0 12px;font-size:14px;border-radius:20px}.achip{background:var(--card);border:1px solid var(--line)}.achip.away{background:var(--pk);color:var(--pki);border-color:var(--pki)}.addb{background:transparent;border:1px dashed var(--mute);color:var(--mute)}
+.row:first-of-type{border-top:0}
+.dot{width:14px;height:14px;border-radius:4px}
+.big{font-size:34px;font-weight:800;line-height:1}
+.big small{font-size:15px;color:var(--mute);font-weight:600}
+.ex{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
+.ex input{width:72px;text-align:center}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;grid-column:2/4}
+.bar i{display:block;height:100%;background:var(--em)}
+.bar i.over{background:var(--bad)}
+.navbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.navbar .go{margin-left:auto}
+.cnav{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.cnav .pips{flex:1 1 100%;order:-1;flex-wrap:wrap;padding:4px}
+.cnav .go{flex:none;margin-left:auto;width:min(360px,100%);min-height:64px;font-size:22px}
+.cnav .pips button{flex:none}
+.panel .navbar button:not(.go){background:var(--bg);border:1px solid var(--line)}
+.pips{display:flex;gap:5px;flex-wrap:wrap}
+.pips button{min-width:44px;padding:0 8px}
+.pips button.done{background:var(--pk);color:var(--pki)}
+.pips button.cur{outline:3px solid var(--ink)}
+.panel{background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.panel h2{margin:0 0 10px;font-size:28px;line-height:1.05;font-weight:800}
+.panel h3{margin:14px 0 8px;font-size:17px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btns button{background:var(--bg);border:1px solid var(--line)}
+.btns button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btns button.feat{border:2px solid var(--em)}
+.line{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.list{display:grid;gap:6px;margin-top:10px}
+.item{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:10px;padding:6px 6px 6px 12px}
+.item span{margin-right:auto}
+.sum{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.sum .d{background:var(--bg);border-radius:12px;padding:10px 12px;border:1px solid var(--line)}
+.sum .d.of{border:2px solid var(--pki)}
+.sum .d p{margin:4px 0 0;font-size:15px;color:var(--mute)}
+.sum .d p b{color:var(--pki)}
+.warn{background:var(--pk);color:var(--pki);border-radius:12px;padding:10px 14px;font-weight:600;margin-bottom:12px}
+textarea{width:100%;min-height:70px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink)}
+pre{white-space:pre-wrap;background:var(--bg);border-radius:10px;padding:12px;border:1px solid var(--line);font-size:14px;max-height:340px;overflow:auto}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+td,th{text-align:left;padding:6px 8px;border-top:1px solid var(--line);vertical-align:middle}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td input{width:100%}
+.note{font-size:14px;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));z-index:9;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+
+/* iPhone portrait */
+@media(max-width:600px){
+header{gap:6px 8px;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+header h1{font-size:22px;width:100%}
+header input,header select{flex:1;min-height:40px}
+header .seg{width:100%}
+header .seg button{flex:auto;padding:0 8px;font-size:14px;white-space:nowrap}
+.scope{font-size:13px;padding:6px 12px;gap:0 10px}.scope b{font-size:15px;width:100%}.scope .net{margin-left:0}
+nav.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px 12px 0}
+nav.tabs button{padding:0 4px;font-size:15px}
+main{padding:8px max(12px,env(safe-area-inset-right)) 24px max(12px,env(safe-area-inset-left))}
+main:has(.cnav){padding-bottom:calc(130px + env(safe-area-inset-bottom))}
+.sechead h2{font-size:28px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.modes button{padding:0 4px;font-size:14px}
+.grid,.dests{--g:3px}
+.c{aspect-ratio:1/1;font-size:20px;border-radius:5px}
+.c.f2::after{font-size:11px;left:3px;top:1px}
+.c.x{font-size:11px;text-align:center}
+.dband{font-size:12px;padding:4px 3px;overflow-wrap:normal}
+.gfoot{flex-direction:column;font-size:13px}
+.big{font-size:28px}
+.cnav{position:fixed;left:0;right:0;bottom:0;margin:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding:8px max(12px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));gap:8px}
+.cnav{flex-wrap:wrap}.cnav .pips{order:-1;width:100%;flex:none;flex-wrap:nowrap;overflow-x:auto}
+.cnav .pips button{flex:none}
+.cnav .go{width:100%;font-size:18px;min-height:52px;padding:0 18px}
+.panel{padding:12px}.panel h2{font-size:24px}
+.sum{grid-template-columns:minmax(0,1fr)}
+#ofind,#dfind{width:100%!important}
+}
+/* iPhone landscape */
+@media(orientation:landscape) and (max-height:500px){
+header{padding-top:max(4px,env(safe-area-inset-top));padding-bottom:4px;gap:6px}
+header h1{font-size:18px;width:auto}
+header .seg{padding:2px}
+header .seg button,header input,header select,nav.tabs button,.modes button,.pips button,.navbar button:not(.go){min-height:36px;font-size:14px}
+header .seg button{padding:0 8px}
+.scope{font-size:12px;padding:3px max(16px,env(safe-area-inset-left));gap:0 12px}.scope b{font-size:13px}
+nav.tabs{padding-top:4px;gap:4px}
+main{padding-top:6px}
+.count{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px}
+.sechead{margin-bottom:2px}.sechead h2{font-size:22px}.sechead span{font-size:14px}
+.modes{margin:2px 0 4px;gap:4px}.modes button{padding:0 10px}
+.dband{font-size:12px;padding:4px 3px;overflow-wrap:normal}
+.grid,.dests{--g:3px}
+.c{aspect-ratio:1/0.5;font-size:17px}
+.c.f2::after{font-size:10px;top:0}
+.gfoot{font-size:12px}
+.tot{padding:8px 10px}.row{padding:3px 0}
+.big{font-size:24px}
+.ex input{min-height:36px}
+.navbar{margin-top:8px;gap:6px}
+.navbar .go{min-height:48px;font-size:17px;padding:0 16px}
+}
+.ex input,#on{cursor:pointer;text-align:center;font-weight:700}
+#pad{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+#pad[hidden]{display:none}
+#find{position:fixed;inset:0;z-index:15;background:rgba(0,0,0,.45);display:flex;justify-content:center;align-items:flex-start;padding:max(12px,env(safe-area-inset-top)) 12px 12px}
+#find[hidden]{display:none}
+#find .box{background:var(--bg);border-radius:16px;width:min(760px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+#find .fhead{display:flex;gap:8px;padding:12px;border-bottom:1px solid var(--line)}
+#find .fhead input{flex:1;min-width:0;font-size:18px;min-height:50px}
+#find .fhead button{background:var(--card);border:1px solid var(--line)}
+#find .flist{overflow:auto;padding:4px 12px 12px}
+.fsec{padding:10px 0;border-top:1px solid var(--line)}.fsec:first-child{border-top:0}
+.fsec h4{margin:0 0 6px;font-size:15px;color:var(--mute);font-weight:600}.fsec.cur h4{color:var(--ink)}
+.fsec .fd{display:flex;flex-wrap:wrap;gap:6px}.fsec .fd button{background:var(--card);border:1px solid var(--line);font-size:16px;padding:0 14px}
+.fsec .fd button.hit{background:var(--pk);color:var(--pki);border-color:var(--pki)}
+.findb{background:var(--ink);color:var(--bg);font-weight:700}
+.row.flash{animation:fl 1.6s ease-out}@keyframes fl{0%,40%{background:var(--pk)}100%{background:transparent}}
+@media(prefers-reduced-motion:reduce){.row.flash{animation:none;background:var(--pk)}}
+#pad .box{background:var(--bg);border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));width:min(420px,100%)}
+#pad .lab{font-size:16px;color:var(--mute);margin-bottom:4px}
+#pad .val{font-size:44px;font-weight:800;text-align:right;border-bottom:2px solid var(--em);margin-bottom:10px;min-height:56px}
+#pad .locs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}#pad .locs button{min-height:44px;padding:0 12px;background:var(--card)}#pad .locs button.on{background:var(--ink);color:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.chip{min-height:36px;padding:0 10px;background:var(--pk);color:var(--pki);font-size:14px}
+.locb{min-height:40px;padding:0 12px;font-size:14px;background:var(--bg);border:1px solid var(--line)}.ex{flex-wrap:nowrap;margin-top:4px}.xlab{min-width:7.4em}.ex .locb{white-space:nowrap}.locb.more{border-style:dashed;white-space:nowrap}.row{grid-template-areas:"dot nm big" ". exs exs" ". ch ch"}.row .dot{grid-area:dot}.row .nm{grid-area:nm}.row .big{grid-area:big}.exs{grid-area:exs;min-width:0}.row .chips{grid-area:ch}
+.locb.away{background:var(--pk);color:var(--pki);border-color:var(--pki)}
+#pad.lm .val,#pad.lm .keys{display:none}
+#pad .keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#pad .keys button{min-height:64px;font-size:28px;background:var(--card)}
+#pad .keys .del{grid-column:1/4;background:transparent;color:var(--bad);font-size:18px;min-height:48px}
+#pad .keys .ok{grid-column:1/4;background:var(--em);color:#fff;font-size:22px}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+/* cells keep their size when numbers show: number size follows column width */
+.grid{container-type:inline-size}
+.grid .c{min-width:0;min-height:0;line-height:1;font-size:min(30px,max(12px,calc(100cqw / var(--C) * .42)))}
+.grid .c.f2::after{font-size:min(13px,max(9px,calc(100cqw / var(--C) * .16)))}
+.grid .c.none{visibility:hidden}
+.grid .c.blk{background:repeating-linear-gradient(135deg,light-dark(#3a3a3a,#777) 0 6px,light-dark(#9a9a9a,#333) 6px 12px)}
+.dests .dband{padding:6px 5px 10px!important;font-size:18px!important}.dests .dband.s{font-size:14px!important;padding:6px 4px 10px!important}.dests .dband.v{font-size:14px!important;padding:6px 3px 10px!important}/* brendon: taller name bands, bigger text */
+@media (min-width:600px){#pad{align-items:center}#pad .box{border-radius:18px;padding-bottom:14px}}/* brendon: pop-up in the middle, not at the bottom */
+#pad{background:rgba(0,0,0,.7)}#pad .box{background:light-dark(#ffffff,#1e2b25);border:2px solid var(--em);box-shadow:0 16px 48px rgba(0,0,0,.55)}#pad .keys button:not(.ok):not(.del),#pad .locs button:not(.on){background:light-dark(#e9efec,#33443c)}/* brendon: pop-up must stand out from the page */
+#pad .lab{font-size:22px!important;font-weight:700;color:var(--ink)!important;margin-bottom:8px!important}
+</style>
+<script>/* Safari before 17.5 (iPadOS 17.3 etc.) has no light-dark(): swap in the right colour */
+(function(){if(window.CSS&&CSS.supports('color','light-dark(#000,#fff)'))return;
+var st=document.querySelector('style'),src=st.textContent,mq=matchMedia('(prefers-color-scheme: dark)');
+function apply(){st.textContent=src.replace(/light-dark\(\s*([^,()]+?)\s*,\s*([^,()]+?)\s*\)/g,function(m,a,b){return mq.matches?b:a})}
+apply();mq.addEventListener?mq.addEventListener('change',apply):mq.addListener(apply)})();</script>
+</head>
+<body>
+<header>
+  <h1>ULD count</h1>
+  <div class="seg" id="presets"></div>
+  <input type="date" id="date" aria-label="Shift date">
+  <select id="round" aria-label="Count round"></select>
+</header>
+<div class="scope" id="scope"></div>
+<nav class="tabs" id="tabs"></nav>
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+<div id="find" hidden><div class="box" role="dialog" aria-label="Find destination"><div class="fhead"><input id="fq" type="search" placeholder="Type a destination, for example Mackay" autocomplete="off"><button id="fclose">Close</button></div><div class="flist" id="flist"></div></div></div>
+<div id="pad" hidden><div class="box" role="dialog" aria-label="Number pad"><div class="lab" id="padlab"></div><div class="locs" id="padlocs"></div><div class="val" id="padval"></div><div class="keys"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="C">Clear</button><button data-k="0">0</button><button data-k="B" aria-label="Delete">&#9003;</button><button class="ok" data-k="OK">Done</button></div></div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='uldcount.v1';
+const COLS=['#00a86b','#e0577d','#2f7fd1','#d39b00','#7b4fc9','#00838f'];
+
+/* Destinations: from the old Dock Count form. type: hub = major hub, small = small delivery centre, metro = not sorted yet, lh = line haul */
+const D0=[
+['Northgate','hub','Brisbane North, Brisbane Gateway'],['Caboolture','small',''],['Burpengary','metro',''],['Clontarf','small',''],['Sunshine Coast','hub','Nambour, Sunshine Coast PF, Sunshine'],['Baringa','metro',''],['Logan City','metro',''],['Yatala','metro',''],['Capalaba','metro',''],['Moreton Bay','metro','Northlakes'],['Narangba','metro',''],['Stafford','small',''],['Virginia','small',''],['Toowong','small',''],['Toowoomba','metro',''],['Murarrie','hub',''],['Darra','metro',''],['Crestmead','metro',''],['Bundamba','metro',''],['Kenmore','metro',''],['Ferny Hills','metro',''],['Brendale','metro',''],['Door 58 (pre-sort)','metro','Door 58'],['Bundall','metro',''],['Arundel','small',''],['Gold Coast','hub','Gold Coast (Arundel PF), GCPF'],['Pinkenba','hub',''],['Tweed Heads Small','small','Tweed Heads Small Parcels, Tweed Heads SP, Tweed Heads S P, TW-S'],['Tweed Heads','small','Tweed Heads Large Parcel, Tweed Heads LP, TW-C'],['Burleigh Heads','small','Burleigh'],['Shein Returns','metro','Shein Return'],['TPG','metro',''],['BNPF','lh','ST Westringia, BNPT'],['Mansfield','small',''],['Tingalpa','metro',''],['Coorparoo','small',''],['Express','hub',''],
+['Door 39 (pre-sort)','lh','Door 39'],['Bundaberg','lh',''],['Maryborough','lh',''],['Hervey Bay','lh',''],['Sydney','lh',''],['Kemps Creek','lh',''],['Perth','lh','WA'],['Darwin','lh',''],['Melbourne','lh','Victoria, VIC'],['Adelaide','lh','SA, South Australia'],['Cairns','lh',''],['Townsville','lh',''],['Mackay','lh',''],['Rockhampton','lh',''],['Gladstone','lh',''],['Northern Rivers (Casino)','lh','Casino, Northern Rivers, Casino (Northern Rivers)']
+].map(([n,t,a])=>({n,t,a}));
+
+/* Sections in walking order (Brendon's dock survey 18 Dec 2026): Gate 6 side Door 60 -> Door 50, then Gate 5 side Door 39 -> Door 35.
+   d = [destination, number of columns]. r = rows inside the yellow line, e = dashed extra rows. Doors marked ? are guesses. Settings can change shape. */
+const SECS0=[
+{id:'g1',t:'DCs',dr:60,k:'M',r:6,e:3,d:[['Tingalpa',1],['Arundel',1],['Mansfield',1],['Bundall',1],['Coorparoo',1],['Burleigh Heads',1],['Tweed Heads Small',1],['Tweed Heads',1]]},
+{id:'g2',dr:60,k:'M',r:6,e:3,d:[['Pinkenba',8]]},
+{id:'g3',dr:60,k:'M',r:6,e:3,d:[['Gold Coast',8]]},
+{id:'p58',dr:58,nm:'Pre-sort',num:1,k:'M',r:1,e:0,d:[['Door 58 (pre-sort)',1]]},
+{id:'g4',dr:57,k:'M',r:6,e:3,d:[['TPG',1],['Shein Returns',1],['Brendale',1],['Darra',1],['Ferny Hills',1],['Kenmore',1],['Crestmead',2]]},
+{id:'g5',dr:56,k:'M',r:6,e:3,d:[['Bundamba',8]]},
+{id:'g6',dr:55,k:'M',r:6,e:3,d:[['Murarrie',8]]},
+{id:'g7',dr:54,k:'M',r:6,e:3,d:[['Toowoomba',8]]},
+{id:'g8',dr:53,k:'M',r:6,e:3,d:[['Narangba',8]]},
+{id:'g9',dr:52,k:'M',r:6,e:3,d:[['Moreton Bay',5],['Toowong',1],['Stafford',1],['Virginia',1]]},
+{id:'g10',dr:51,k:'L',f2:1,r:6,e:3,d:[['Darwin',1],['Perth',3],['Sydney',3],['Kemps Creek',1]]},
+{id:'p39',dr:39,nm:'Pre-sort',num:1,k:'L',r:1,e:0,d:[['Door 39 (pre-sort)',1]]},
+/* Line haul side. Brendon 18 Dec: floor map is the basis, all Line haul spots stack 4 tiers, every line = 6 spots + 3 dashed
+   (except the short lines at the Door 35 end, as on the map). A destination is never split over two screens. d = [name, lines, spots per line] */
+{id:'h39',dr:38,k:'L',r:6,e:3,d:[['Melbourne',5],['Adelaide',3]]},
+{id:'hcai',dr:38,k:'L',r:6,e:3,d:[['Cairns',8]]},
+{id:'h38',dr:38,k:'L',r:6,e:3,d:[['Townsville',8]]},
+{id:'h38b',dr:38,k:'L',r:6,e:3,d:[['Mackay',8]]},
+{id:'h37',dr:37,k:'L',r:6,e:3,d:[['Rockhampton',8]]},
+{id:'h37b',dr:37,k:'L',r:6,e:3,d:[['Gladstone',5],['Baringa',3]]},
+{id:'h36',dr:36,k:'L',r:6,e:3,d:[['Sunshine Coast',6],['Hervey Bay',2]]},
+{id:'h36b',dr:36,k:'L',r:6,e:3,ee:[1,2,3,3,3,3,3,3],d:[['Maryborough',2,[6,5]],['Bundaberg',3,4],['Caboolture',3,4]]},
+{id:'h35a',dr:35,k:'L',r:4,e:3,d:[['BNPF',2],['Northgate',3],['Burpengary',3]]},
+{id:'h35',dr:35,k:'L',r:4,e:3,d:[['Clontarf',2],['Logan City',2],['Yatala',2],['Capalaba',2]]},
+{id:'cas',dr:33,nm:'Northern Rivers (Casino)',k:'L',r:6,e:3,w:'Receive side',d:[['Northern Rivers (Casino)',2]]}
+];
+let SECS=[];
+/* Section layout: S.secs (edited in Settings) or SECS0. Each: {id,dr,k,r,e,w,d:[[name,lines]]} */
+const baseSecs=()=>S&&S.secs?S.secs:SECS0;
+const editSecs=()=>{if(!S.secs)S.secs=JSON.parse(JSON.stringify(SECS0));return S.secs};
+function buildSecs(){let sn=0;SECS=baseSecs().map((b,k)=>{let c=0;if(!b.nm)sn++;
+  const R0=Math.max(1,+b.r||1),dep=[],tie=[],at=(v,q,def)=>Array.isArray(v)?(v[q]??v[v.length-1]??def):(+v||def);
+  const d=b.d.map(([n,w,dd,tt])=>{const ww=Math.max(1,+w||1);const x=[n,c,c+ww-1];for(let q=0;q<ww;q++){dep.push(Math.max(1,at(dd,q,R0)));tie.push(at(tt,q,b.mt||4))}c+=ww;return x});
+  const C=Math.max(1,c),r=Math.max(...dep),e=Math.max(0,+b.e||0),blk=new Set((b.blk||[]).map(([l,w])=>w*C+l));
+  return {id:b.id,sn,nm:b.nm||'',num:!!b.num,dr:b.dr,k:b.k,dep,tie,blk,r,e,ee:Array.isArray(b.ee)?dep.map((_,q)=>Math.max(0,+(b.ee[q]??e))):null,T:+b.x>0?Math.min(r+e,+b.x):(Array.isArray(b.ee)?Math.max(...dep.map((dd,q)=>dd+Math.max(0,+(b.ee[q]??e)))):r+e),C,w:b.w||'',t:b.t||'',f2:!!b.f2,d,n:b.nm?(b.nm==='Pre-sort'?'Door '+b.dr+' pre-sort':b.nm):'Section '+sn}})}
+const full=s=>s.nm?(s.dr?`Door ${s.dr} - ${s.nm}`:s.nm):s.dr?`Door ${s.dr} - Section ${s.sn}`:s.n;
+const secTitle=s=>s.nm||!s.dr?full(s):`Door ${s.dr} - ${s.t||s.d.map(x=>x[0]).join(', ')}`;
+function renameDest(i,v){const o=S.dests[i].n;v=v.trim();
+  if(!v||v===o||S.dests.some(x=>x.n===v)){if(v&&v!==o)toast('That name is already used');render();return}
+  S.dests[i].n=v;S.dests[i].a=[S.dests[i].a,o].filter(Boolean).join(', ');
+  editSecs().forEach(b=>b.d.forEach(x=>{if(x[0]===o)x[0]=v}));
+  for(const r of Object.values(S.R)){if(r.adds)for(const k of Object.keys(r.adds)){const[id,n]=k.split('|');if(n===o){r.adds[id+'|'+v]=r.adds[k];delete r.adds[k]}}(r.ovf||[]).forEach(e=>{if(e.dest===o)e.dest=v});if(r.cmt&&r.cmt[o]!==undefined){r.cmt[v]=r.cmt[o];delete r.cmt[o]}}
+  if(S.ovf.dest===o)S.ovf.dest=v;buildSecs();save();render();toast('Renamed')}
+const pipLab=s=>{if(s.nm)return s.dr?(s.nm==='Pre-sort'?`Door ${s.dr} pre-sort`:`Door ${s.dr}`):s.nm;if(!s.dr)return s.n;const same=SECS.filter(x=>!x.nm&&x.dr==s.dr);return same.length>1?`Door ${s.dr}-${same.indexOf(s)+1}`:`Door ${s.dr}`};
+const NCs=s=>s.C*(s.T||s.r+s.e);
+const PRESETS={normal:'Weekday',sat:'Saturday',post:'Sunday'};
+const RNORM=['12:00','14:00','16:00','18:00','20:00','22:00','00:00','02:00','04:30','06:00'];
+const LOCS={rcv:'Receive side door',in:'Inside building'};
+const DOORS=['1','31','60'];
+const FEAT=['Gold Coast','Pinkenba','Murarrie','Express'];
+
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dow=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).getDay()};
+
+let S;
+const fresh=()=>({preset:dayPreset(today()),date:today(),ri:0,idx:0,view:'count',mode:'fill',dests:D0,R:{},out:[],ovf:{loc:'rcv',door:'1',dest:'Gold Coast',n:''}});
+const RSAT=['08:45','13:00','15:00','17:30','22:00','00:00','02:00','04:30','06:00'];/* Saturday sheet times (brendon 12-18) */
+const dayPreset=d=>({0:'post',6:'sat'})[dow(d)]||'normal';
+const RSUN=['08:00','12:00','14:00','16:00','18:00','20:00','22:00','00:00','02:00','04:30','06:00'];
+/* Rounds that have a Comments column in the weekly Dock Count sheet */
+const CMT={normal:['04:30','06:00'],sat:['04:30','06:00'],post:['14:00','04:30','06:00']};
+const hasCmt=()=>CMT[S.preset].includes(rounds()[S.ri]);
+const rounds=()=>S.preset==='post'?RSUN:S.preset==='sat'?RSAT:RNORM;
+const rk=()=>S.date+'#'+S.preset+'#'+S.ri;
+const R=()=>S.R[rk()]||(S.R[rk()]={cells:{},extra:{},done:{},ovf:[],memo:'',saved:0});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const ord=k=>{const[d,,i]=k.split('#');return d+String(i).padStart(2,'0')};
+const prevRound=()=>{const me=ord(rk());const ks=Object.keys(S.R).filter(k=>ord(k)<me&&Object.keys(S.R[k].done).length).sort((a,b)=>ord(a)<ord(b)?-1:1);return ks.length?S.R[ks[ks.length-1]]:null};
+const order=()=>SECS;
+const sec=()=>order()[S.idx];
+const maxT=(s,i)=>{const t=s.tie?s.tie[i%s.C]:4;return (s.k==='M'||s.f2)&&Math.floor(i/s.C)<2?Math.min(2,t):t};
+/* main = inside the yellow line, ext = dashed extra spot, none = no spot on the floor here */
+const kind=(s,i)=>{const col=i%s.C,row=Math.floor(i/s.C),dd=s.dep?s.dep[col]:s.r;return row<dd?'main':row<dd+(s.ee?s.ee[col]:s.e)?'ext':'none'};
+const destAt=(s,i)=>{const c=i%s.C;return s.d.findIndex(x=>c>=x[1]&&c<=x[2])};
+const pad=(a,s)=>{const n=NCs(s);while(a.length<n)a.push(0);if(a.length>n)a.length=n;return a};
+const cells=s=>pad(R().cells[s.id]||(R().cells[s.id]=Array(NCs(s)).fill(0)),s);
+
+/* totals per destination: {name:{sec:{id:n},parts:[{label,n}],total}} */
+const locLab=o=>o.loc==='rcv'?'D'+o.door:o.loc==='sun'?'Sun Con':'Inside';
+const partTxt=p=>p.v+'@'+p.lab;
+/* Excel: names used in column A of the weekly Dock Count sheets (default = app name in capitals) */
+const XL={'Tweed Heads Small':['TWEED HEADS Small Parcels','TWEED HEADS S P'],'Tweed Heads':['TWEED HEADS Large Parcel','TWEED HEADS L P'],'Sunshine Coast':['SCPF'],'Burleigh Heads':['BURLEIGH'],'Shein Returns':['SHEIN RETURNS','SHEIN'],'Gold Coast':['GOLD COAST'],'Northern Rivers (Casino)':['CASINO'],'Door 58 (pre-sort)':['DOOR 58'],'Door 39 (pre-sort)':['DOOR 39'],'BNPF':['BNPF','ST WESTRINGIA']};
+const XLSKIP=['TPG'];/* counted in app, no Excel row (brendon 12-18) */
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function xlPayload(r){const T=totals(r),cm=r.cmt||{},rows=[];
+  for(const sec of SECS)for(const x of sec.d){const n=x[0];if(XLSKIP.includes(n)||rows.some(z=>z.app===n))continue;const t=T[n],base=t?t.parts.filter(p=>!p.of).reduce((a,p)=>a+p.v,0):0,ex=t?t.parts.filter(p=>p.of).map(partTxt):[];
+    const d=S.dests.find(z=>z.n===n),al=(d&&d.a?d.a.split(','):[]).map(z=>z.trim()).filter(Boolean);
+    const row={app:n,names:XL[n]||XL[al.find(a=>XL[a])]||[n.toUpperCase()],value:ex.length?[base||null,...ex].filter(Boolean).join(' / '):base};
+    if(hasCmt())row.comment=(cm[n]||'').trim();
+    if(r.done[sec.id]||row.value||row.comment)rows.push(row)}/* skip sections not counted yet, so Excel cells typed by hand stay */
+  return {sheet:S.preset==='post'?'Sunday':DAYS[dow(S.date)],roundIndex:S.ri,round:rounds()[S.ri],date:S.date,rows}}
+function mailRound(r){const P=xlPayload(r),sub=`ULD COUNT - ${P.sheet} ${P.round} - ${S.date.split('-').reverse().join('/')}`;
+  const body=summaryText(r,totals(r))+'\n\nULD-DATA-START\n'+(({rows,...h})=>JSON.stringify(h).slice(0,-1)+',"rows":[\n'+rows.map(({app,...z})=>JSON.stringify(z)).join(',\n')+'\n]}')(P)/* one row per line so e-mail line wrapping does not cut the JSON */+'\nULD-DATA-END';
+  const a=document.createElement('a');a.href='mailto:'+encodeURIComponent(S.xlmail)+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body);a.target='_top';document.body.appendChild(a);a.click();a.remove()}
+/* group by location: [{lab,of,total,items:[{n,v}]}] */
+function byLoc(T){const M={};for(const n in T)for(const p of T[n].parts){const g=M[p.lab]||(M[p.lab]={lab:p.lab,of:p.of,total:0,items:[]});g.total+=p.v;g.items.push({n,v:p.v})}
+  const rank=l=>l.of?(l.lab[0]==='D'?+l.lab.slice(1)||0:l.lab==='Sun Con'?1000:1001):2000+SECS.findIndex(s=>pipLab(s)===l.lab);
+  return Object.values(M).sort((a,b)=>rank(a)-rank(b))}
+/* Additional ULDs: R().adds[key] = [{n, loc}] where loc '' = this section, 'D31', 'sun', 'in'. Old rounds used extra/xloc. */
+const adds=(r,k)=>{r.adds=r.adds||{};return r.adds[k]||(r.adds[k]=(r.extra||{})[k]?[{n:r.extra[k],loc:(r.xloc||{})[k]||''}]:[])};
+const addSum=(r,k)=>adds(r,k).reduce((a,x)=>a+(+x.n||0),0);
+const splitK=kq=>{const i=kq.lastIndexOf('#');return[kq.slice(0,i),+kq.slice(i+1)]};
+function totals(r){
+  const T={};const add=(n,lab,v,of)=>{if(!v)return;const t=T[n]||(T[n]={total:0,parts:[],of:false});t.total+=v;const p=t.parts.find(x=>x.lab===lab);if(p)p.v+=v;else t.parts.push({lab,v,of});if(of)t.of=true};
+  for(const o of r.ovf)add(o.dest,locLab(o),+o.n||0,true);
+  for(const s of SECS){const c=r.cells[s.id];s.d.forEach((x,j)=>{let v=0;if(c)c.forEach((t,i)=>{if(t>0&&destAt(s,i)===j)v+=t});const k=s.id+'|'+x[0];for(const a of adds(r,k)){const n=+a.n||0;if(a.loc)add(x[0],xlLab(a.loc),n,true);else v+=n}add(x[0],pipLab(s),v,false)})}
+  return T;
+}
+function secTotal(s,j){const c=cells(s);let v=0;c.forEach((t,i)=>{if(t>0&&destAt(s,i)===j)v+=t});return v+addSum(R(),s.id+'|'+s.d[j][0])}
+function secCap(s,j){let v=0;for(let i=0;i<s.C*s.r;i++)if(kind(s,i)==='main'&&!s.blk.has(i)&&destAt(s,i)===j)v+=maxT(s,i);return v}
+
+function head(){
+  $('presets').innerHTML=Object.entries(PRESETS).map(([k,v])=>`<button data-p="${k}" class="${S.preset===k?'on':''}">${v}</button>`).join('');
+  $('date').value=S.date;
+  $('round').innerHTML=rounds().map((t,i)=>`<option value="${i}" ${i===S.ri?'selected':''}>Round ${t}</option>`).join('');
+  const r=R(),done=Object.keys(r.done).length,all=order().length;
+  $('scope').innerHTML=`<b>Today: ${S.preset==='post'?'Whole building':'Dispatch side + Northern Rivers'}</b><span>${done} of ${all} sections done${r.ovf.length?' · '+r.ovf.length+' overflow entries':''}</span><span>${r.saved?'Round saved '+new Date(r.saved).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'Not saved yet'}</span><span class="net">${navigator.onLine?'Online':'Offline'} · ${S.out.length} waiting to upload</span>`;
+  $('tabs').innerHTML=[['count','Count'],['sum','Summary'],['set','Settings']].map(([k,v])=>`<button data-v="${k}" class="${S.view===k?'on':''}">${v}</button>`).join('');
+}
+
+function cellHTML(s,i,c,pv){return cellH(s,i,c,pv).replace(/^(<div[^>]*>)/,m=>kind(s,i)==='ext'&&(i%s.C===0||kind(s,i-1)!=='ext')?m+'<u></u>':m)}
+function cellH(s,i,c,pv){
+  const kd=kind(s,i);if(kd==='none')return `<div class="c none" data-i="${i}" data-na="1"></div>`;
+  if(s.blk&&s.blk.has(i))return `<div class="c blk" data-i="${i}" data-na="1" aria-label="No spot"></div>`;
+  const t=c[i],j=destAt(s,i),col=COLS[j%COLS.length],f2=(maxT(s,i)===2?' f2':'')+(kd==='ext'?' ext':'');
+  if(j<0)return `<div class="c x" data-i="${i}" data-na="1">not set</div>`;
+  if(t<0)return `<div class="c x${f2}" data-i="${i}">not used</div>`;
+  if(t===0&&pv&&pv[i]>0)return `<div class="c ghost${f2}" data-i="${i}"><b>${pv[i]}</b></div>`;
+  if(t===0)return `<div class="c${f2}" data-i="${i}"></div>`;
+  return `<div class="c${f2}" data-i="${i}"><i style="height:${t/4*100}%;background:${col}"></i><b>${t}</b></div>`;
+}
+
+function viewCount(){
+  const s=sec(),c=cells(s),pr=prevRound(),pv=pr&&pr.cells[s.id];
+  const bands=s.d.map((x,j)=>`<div class="dband" data-sp="${x[2]-x[1]+1}" style="grid-column:${x[1]+1}/${x[2]+2};background:${COLS[j%COLS.length]};color:#fff" title="${esc(x[0])}">${esc(x[0])}</div>`).join('');
+  const rows=s.d.map((x,j)=>{const v=secTotal(s,j),k=s.id+'|'+x[0],ke=esc(k);
+    const lines=adds(R(),k);if(!lines.length)lines.push({n:'',loc:''});
+    const ex=lines.map((a,q)=>{const kq=ke+'#'+q;return `<div class="ex"><span class="xlab">${q?'':(s.num?'ULDs':'Additional ULDs')}</span><input type="text" readonly inputmode="none" data-pad="1" id="ex-${s.id}-${j}-${q}" data-ex="${kq}" value="${esc(a.n)}">${(a.loc||q)?`<button class="locb${a.loc?' away':''}" data-xl="${kq}">${esc(a.loc?xlLab(a.loc):'Enter door')}</button>`:''}${q?`<button class="locb" data-rm="${kq}" aria-label="Remove line">&#10005;</button>`:(s.num?'':`<button class="locb more" data-more="${ke}">+ Another place</button>`)}</div>`}).join('');
+    const chips=R().ovf.map((o,q)=>o.dest===x[0]?`<button class="chip" data-del="${q}" aria-label="Remove">${esc((+o.n||0)+'@'+locLab(o))} &#10005;</button>`:'').join('');
+    return `<div class="row" data-dn="${esc(x[0])}"><span class="dot" style="background:${COLS[j%COLS.length]}"></span><div class="nm">${esc(x[0])}</div><div class="big">${v}</div><div class="exs">${ex}</div>${chips?`<div class="chips">${chips}</div>`:''}${hasCmt()?`<div class="cm"><input type="text" data-cm="${esc(x[0])}" value="${esc((R().cmt||{})[x[0]]||'')}" placeholder="Comment" aria-label="Comment for ${esc(x[0])}"></div>`:''}</div>`}).join('');
+  const all=order().map((x,k)=>`<button data-go="${k}" class="${R().done[x.id]?'done':''} ${k===S.idx?'cur':''}" aria-label="${esc(secTitle(x))}">${esc(pipLab(x))}</button>`).join('');
+  const gridH=s.num?'':`  <div class="modes" role="group" aria-label="Touch mode">${[['fill','Fill (drag)'],['erase','Erase']].map(([k,v])=>`<button data-m="${k}" class="${S.mode===k?'on':''}">${v}</button>`).join('')}<button id="undo">Undo</button>${pv?'<button id="copylast" class="pk">Same as last round</button>':''}<button id="clr">Clear section</button></div>
+  <div class="dests${s.C>8?' many':''}" style="grid-template-columns:repeat(${s.C},minmax(0,1fr));max-width:${s.C*130}px">${bands}</div>
+  <div class="grid" id="grid" style="--C:${s.C};grid-template-columns:repeat(${s.C},minmax(0,1fr));max-width:${s.C*130}px">${c.map((_,i)=>cellHTML(s,i,c,pv)).join('')}</div>`;
+  return `<div class="count"><section>
+  <div class="sechead"><h2 class="${secTitle(s).length>30?'lg':''}">${esc(secTitle(s))}</h2><span>${s.k==='M'?'Metro':'Line haul'}${s.w?' · '+esc(s.w):''}</span></div>
+  ${s.num?'':gridH}
+  </section><aside class="side"><div class="tot"><h3>This section</h3>${rows}</div>
+  </aside></div>
+  <div class="cnav"><div class="pips"><button class="findb" id="findb">Find</button>${all}</div><button class="go" id="next">${S.idx<order().length-1?'Confirm, next':'Confirm, finish'}</button></div>`;
+}
+
+function viewOvf(){
+  const o=S.ovf,r=R();
+  const pool=o.loc==='in'?S.dests.filter(d=>d.t==='small'):S.dests;
+  const feat=o.loc==='in'?[]:FEAT;
+  const btns=[...feat,...pool.map(d=>d.n).filter(n=>!feat.includes(n))].map(n=>`<button data-od="${esc(n)}" class="${o.dest===n?'on':''} ${feat.includes(n)?'feat':''}">${esc(n)}</button>`).join('');
+  const list=r.ovf.map((e,i)=>`<div class="item"><span><b>${esc((+e.n||0)+'@'+locLab(e))}</b> · ${esc(e.dest)}</span><button data-del="${i}" aria-label="Delete">Delete</button></div>`).join('')||'<p class="note">No overflow entered for this round.</p>';
+  return `<div class="panel"><h2>Overflow and holding</h2>
+  ${S.preset==='post'?'<div class="warn">Whole building today: check Receive side doors, then inside the building if needed.</div>':''}
+  <h3>Where</h3><div class="btns">${Object.entries(LOCS).map(([k,v])=>`<button data-ol="${k}" class="${o.loc===k?'on':''}">${v}</button>`).join('')}</div>
+  ${o.loc==='rcv'?`<h3>Door</h3><div class="line"><div class="btns">${DOORS.map(d=>`<button data-odr="${d}" class="${o.door===d?'on':''}" style="min-width:72px;font-size:20px">D${d}</button>`).join('')}</div><label>Other door <input id="odoor" inputmode="numeric" style="width:90px" value="${DOORS.includes(o.door)?'':esc(o.door)}"></label></div><p class="note">The door stays picked. Add each destination at this door one after another.</p>`:''}
+  <h3>ULDs</h3><div class="line"><input id="on" type="text" readonly inputmode="none" data-pad="1" style="width:130px;font-size:22px" value="${esc(o.n)}"><button class="go" id="oadd">Add ${esc(o.dest)} @ ${esc(locLab(o))}</button></div>
+  <h3>Destination${o.loc==='in'?' (small delivery centres only)':''}</h3><div class="line" style="margin-bottom:8px"><input id="ofind" placeholder="Search name or nickname" style="width:260px"></div><div class="btns" id="obtns">${btns}</div>
+  <h3>This round</h3><div class="list">${list}</div></div>
+  <div class="navbar"><button data-v="count">Back to sections</button><button class="go" data-v="sum">Go to summary</button></div>`;
+}
+
+function summaryText(r,T){
+  const L=[`ULD count ${S.date.split('-').reverse().join('/')} ${rounds()[S.ri]} (${PRESETS[S.preset]})`,''];
+  const names=Object.keys(T).sort((a,b)=>(T[b].of-T[a].of)||ordIdx(a)-ordIdx(b));
+  const cm=r.cmt||{};for(const n of names){const t=T[n];L.push(`${n}: ${t.total}`+(t.parts.length>1||t.of?' ('+t.parts.map(partTxt).join(', ')+')':'')+((cm[n]||'').trim()?' - '+cm[n].trim():''))}
+  for(const n of Object.keys(cm))if(!T[n]&&cm[n].trim())L.push(`${n}: 0 - ${cm[n].trim()}`);
+  const tot=names.reduce((a,n)=>a+T[n].total,0);L.push('','Total: '+tot);
+  const ov=byLoc(T).filter(g=>g.of);if(ov.length){L.push('','Outside usual sections:');for(const g of ov)L.push(`${g.lab}: `+g.items.map(x=>x.n+' '+x.v).join(', '))}
+  if(r.memo.trim())L.push('Note: '+r.memo.trim());
+  return L.join('\n');
+}
+const ordIdx=n=>{const k=SECS.findIndex(s=>s.d.some(x=>x[0]===n));return k<0?99:k};
+
+function viewSum(){
+  const r=R(),T=totals(r),miss=order().filter(s=>!r.done[s.id]);
+  const names=Object.keys(T).sort((a,b)=>(T[b].of-T[a].of)||ordIdx(a)-ordIdx(b));
+  const byD=S.sumv!=='loc';
+  const cards=(byD?names.map(n=>{const t=T[n];return `<div class="d ${t.of?'of':''}"><div class="line" style="justify-content:space-between"><b>${esc(n)}</b><span class="big">${t.total}</span></div><p>${t.parts.map(p=>p.of?`<b>${esc(partTxt(p))}</b>`:esc(partTxt(p))).join(', ')}</p></div>`}):byLoc(T).map(g=>`<div class="d ${g.of?'of':''}"><div class="line" style="justify-content:space-between"><b style="font-size:22px">${esc(g.lab)}</b><span class="big">${g.total}</span></div><p>${g.items.map(x=>`${esc(x.n)} <b>${x.v}</b>`).join(' · ')}</p></div>`)).join('')||'<p class="note">Nothing counted yet for this round.</p>';
+  return `${miss.length?`<div class="warn">Not counted yet: ${miss.map(s=>esc(s.n)).join(', ')}</div>`:''}
+  <div class="panel"><h2>Round ${rounds()[S.ri]}</h2><div class="btns" style="margin-bottom:8px"><button data-sv="dest" class="${byD?'on':''}">By destination</button><button data-sv="loc" class="${byD?'':'on'}">By door / location</button></div><p class="note">${byD?'Pink = ULDs outside the usual section, shown first. 40@D31 means 40 ULDs at Door 31.':'Pink = doors and areas outside the usual sections. Use this to send drivers to a door.'}</p><div class="sum">${cards}</div></div>
+  <div class="panel"><h3>Other notes</h3><textarea id="memo" placeholder="For example: Amazon returns 11 ULDs">${esc(r.memo)}</textarea>
+  <h3>Email text</h3><pre id="stxt">${esc(summaryText(r,T))}</pre>
+  <div class="navbar"><button id="copy">Copy text</button><button class="go" id="saveR">${r.saved?'Save round again':'Save round'}</button></div>
+  <p class="note">Saved rounds stay on this iPad, even with no signal. Upload to the SharePoint list and the group email come in the next step.</p></div>`;
+}
+
+function viewSet(){
+  const rows=S.dests.map((d,i)=>`<tr data-q="${esc((d.n+' '+d.a).toLowerCase())}"><td><input id="dn-${i}" data-dn="${i}" value="${esc(d.n)}" aria-label="Destination name" style="max-width:420px"></td></tr>`).join('');
+  const nb=(f,v,w)=>`<input type="text" inputmode="numeric" data-se="${f}" value="${v??''}" style="width:${w||56}px;text-align:center">`;
+  const opts=sel=>S.dests.map(x=>`<option ${x.n===sel?'selected':''}>${esc(x.n)}</option>`).join('');
+  const nS=SECS.length;
+  const secs=SECS.map((s,k)=>`<div class="item lay"><div class="line" style="justify-content:space-between"><b>${esc(full(s))}</b><span class="line"><button data-se="${k}|up" ${k?'':'disabled'} aria-label="Move section up">&#9650; Up</button><button data-se="${k}|dn" ${k<nS-1?'':'disabled'} aria-label="Move section down">&#9660; Down</button><button data-se="${k}|del" class="pk">Delete section</button></span></div>
+  <div class="line"><label>Door ${nb(k+'|dr',s.dr,64)}</label><label>Spots per line ${nb(k+'|r',s.r)}</label><label>Dashed spots ${nb(k+'|e',s.e)}</label><select data-se="${k}|k"><option value="M" ${s.k==='M'?'selected':''}>Metro</option><option value="L" ${s.k==='L'?'selected':''}>Line haul</option></select></div>
+  <div class="sdl">${s.d.map((x,j)=>`<div class="sd"><button data-se="${k}|l|${j}" ${j?'':'disabled'} aria-label="Move left">&#9664;</button><select data-se="${k}|n|${j}">${opts(x[0])}</select><label>${nb(k+'|w|'+j,x[2]-x[1]+1,48)} lines</label><button data-se="${k}|rt|${j}" ${j<s.d.length-1?'':'disabled'} aria-label="Move right">&#9654;</button><button data-se="${k}|x|${j}" aria-label="Remove ${esc(x[0])}">&#10005;</button></div>`).join('')}
+  <div class="sd"><select data-se="${k}|add"><option value="">+ Add destination</option>${opts('')}</select></div></div></div>`).join('');
+  return `<div class="panel"><h2>Destinations</h2>
+  <div class="scroll"><table><thead><tr><th>Name</th></tr></thead><tbody id="dtab">${rows}</tbody></table></div></div>
+  <div class="panel"><h2>Sections</h2><p class="note">In walking order. Destinations go left to right. Lines = how many lines each destination uses. Spots per line = places inside the yellow line; dashed spots are extra places at the back.</p><div class="list">${secs}</div><div class="navbar"><button id="secadd">+ Add section</button><button id="layreset" class="pk">Reset to dock survey</button></div></div>
+  <div class="panel"><h3>Excel update</h3><p class="note">Save round opens an e-mail to this address. Press Send and the weekly Dock Count Excel is updated.</p><input id="xlmail" type="email" placeholder="E-mail address" value="${esc(S.xlmail||'')}" style="width:min(420px,100%)"></div>
+  <div class="panel"><h3>Data on this iPad</h3><div class="navbar"><button id="wipe" class="pk">Delete all saved counts</button></div></div>`;
+}
+
+function findList(){const q=($('fq').value||'').trim().toLowerCase();
+  const hit=n=>{if(!q)return false;const d=S.dests.find(x=>x.n===n);return (n+' '+(d?d.a:'')).toLowerCase().includes(q)};
+  const html=order().map((s,k)=>{const ds=s.d.filter(x=>!q||hit(x[0]));if(q&&!ds.length)return '';
+    return `<div class="fsec${k===S.idx?' cur':''}"><h4>${esc(secTitle(s))}</h4><div class="fd">${ds.map(x=>`<button data-fgo="${k}|${esc(x[0])}" class="${hit(x[0])?'hit':''}">${esc(x[0])}</button>`).join('')}</div></div>`}).join('');
+  $('flist').innerHTML=html||'<p class="note">No destination found. Try another name.</p>'}
+function openFind(){$('fq').value='';findList();$('find').hidden=false;if(matchMedia('(pointer:fine)').matches)$('fq').focus()}
+function goDest(k,n){$('find').hidden=true;S.idx=k;S.view='count';render();const r=[...document.querySelectorAll('.row')].find(x=>x.dataset.dn===n);if(r){r.scrollIntoView({block:'center'});r.classList.add('flash')}}
+function render(){
+  head();
+  if(S.view==='ovf')S.view='count';/* Overflow tab removed (brendon 18 Dec): use + Another place on each destination */
+  const v=S.view;
+  $('app').innerHTML=v==='ovf'?viewOvf():v==='sum'?viewSum():v==='set'?viewSet():viewCount();
+  fitBands();save();
+}
+/* names stay flat; only a band too narrow for a word turns vertical */
+function fitBands(){const B=[...document.querySelectorAll('.dband')];B.forEach(b=>b.classList.remove('v','s'));
+  const over=()=>{let m=0;B.forEach(b=>{if(b.scrollWidth>b.clientWidth+1)m=Math.max(m,+b.dataset.sp)});return m};
+  let m=over();if(!m)return;B.forEach(b=>{if(+b.dataset.sp<=m)b.classList.add('s')});m=over();if(!m)return;
+  B.forEach(b=>{if(+b.dataset.sp<=m){b.classList.remove('s');b.classList.add('v')}})}
+addEventListener('resize',()=>{if(S&&S.view==='count')fitBands()});
+
+let toastT;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1800)}
+
+/* drag + tap on grid */
+let drag=null,undo={};
+function pushUndo(s){(undo[s.id]||(undo[s.id]=[])).push(cells(s).slice());if(undo[s.id].length>30)undo[s.id].shift()}
+function setCell(i,val){const s=sec(),c=cells(s);if(c[i]===val)return;c[i]=val;const el=$('grid').children[i];const pr=prevRound();el.outerHTML=cellHTML(s,i,c,pr&&pr.cells[s.id])}
+function dragVal(i){const s=sec();return S.mode==='erase'?0:S.mode==='x'?(drag.sv<0?0:-1):maxT(s,i)}
+function refreshSide(){const s=sec();const side=document.querySelector('.tot');if(!side)return;const tmp=document.createElement('div');tmp.innerHTML=viewCount();side.replaceWith(tmp.querySelector('.tot'));head();save()}
+document.addEventListener('pointerdown',e=>{
+  const c=e.target.closest('#grid .c');if(!c)return;e.preventDefault();if(c.dataset.na)return;
+  const i=+c.dataset.i;pushUndo(sec());drag={i,last:i,moved:false,sv:cells(sec())[i]};
+});
+document.addEventListener('pointermove',e=>{
+  if(!drag)return;const el=document.elementFromPoint(e.clientX,e.clientY);const c=el&&el.closest('#grid .c');if(!c||c.dataset.na)return;const i=+c.dataset.i;if(i===drag.last)return;
+  if(!drag.moved){drag.moved=true;setCell(drag.i,dragVal(drag.i))}
+  drag.last=i;setCell(i,dragVal(i));refreshSide();
+});
+document.addEventListener('pointerup',()=>{
+  if(!drag)return;const s=sec(),i=drag.i,c=cells(s);
+  if(!drag.moved){
+    if(S.mode==='erase')setCell(i,0);
+    else if(S.mode==='x')setCell(i,c[i]<0?0:-1);
+    else{const m=maxT(s,i);setCell(i,c[i]<0?1:(c[i]+1)%(m+1))}
+  }
+  const u=undo[s.id];if(u&&u.length&&u[u.length-1].join()===c.join())u.pop();
+  drag=null;refreshSide();
+});
+document.addEventListener('pointercancel',()=>{drag=null});
+
+let padT=null,padMode='n',padKey='';
+const xlLab=v=>!v?'This section':v==='sun'?'Sun Con':v==='in'?'Inside':v;
+const xl=kq=>{const[k,q]=splitK(kq);return(adds(R(),k)[q]||{}).loc||''};
+function openLoc(key){padMode='door';padKey=key;const dest=splitK(key)[0].split('|').slice(1).join('|'),d=S.dests.find(x=>x.n===dest),cur=xl(key);
+  /* brendon: type the door number directly (no D1/D31/D60 shortcuts). Small DCs can also pick Inside building. */
+  const small=d&&d.t==='small';$('padlocs').innerHTML=small?`<button data-pl="in" class="${cur==='in'?'on':''}">Inside building</button>`:'';$('padlocs').hidden=!small;
+  $('padval').textContent=cur&&cur[0]==='D'?cur.slice(1):'';$('padlab').textContent='Enter Door Number for '+dest;$('pad').classList.remove('lm');$('pad').hidden=false}
+function setLoc(v){const[k,q]=splitK(padKey);adds(R(),k)[q].loc=v;$('pad').hidden=true;$('pad').classList.remove('lm');padMode='n';render()}
+function openPad(inp){padMode='n';$('pad').classList.remove('lm');$('padlocs').hidden=true;padT=inp;$('padval').textContent=inp.value||'';const row=inp.closest('.row');$('padlab').textContent=inp.id==='on'?'ULDs for '+S.ovf.dest+' @ '+locLab(S.ovf):'Additional ULDs for '+(row?row.querySelector('.nm').textContent:'');$('pad').hidden=false}
+function closePad(save){
+  if(padMode==='door'){if(save&&$('padval').textContent)setLoc('D'+$('padval').textContent);else{$('pad').hidden=true}padMode='n';return}
+  if(padMode==='loc'){$('pad').hidden=true;$('pad').classList.remove('lm');padMode='n';return}
+  if(save&&padT){padT.value=$('padval').textContent;padT.dispatchEvent(new Event('input',{bubbles:true}))}$('pad').hidden=true;padT=null}
+document.addEventListener('click',e=>{
+  const pi=e.target.closest('input[data-pad]');if(pi){openPad(pi);return}
+  if(e.target.id==='pad'){closePad(false);return}
+  if(e.target.id==='find'){$('find').hidden=true;return}
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.pl!==undefined&&padMode==='door'){setLoc(d.pl);return}
+  if(d.pl!==undefined&&padMode==='loc'){if(d.pl==='other'){padMode='door';$('pad').classList.remove('lm');$('padlocs').hidden=true;$('padval').textContent='';$('padlab').textContent='Door number'}else setLoc(d.pl);return}
+  if(d.xl){openLoc(d.xl);return}
+  if(d.more){const L=adds(R(),d.more);if(!L.length)L.push({n:'',loc:''});L.push({n:'',loc:''});render();openLoc(d.more+'#'+(L.length-1));return}
+  if(d.rm){const[k,q]=splitK(d.rm);adds(R(),k).splice(q,1);render();return}
+  if(d.k){const v=$('padval');if(d.k==='OK')closePad(true);else if(d.k==='C')v.textContent='';else if(d.k==='B')v.textContent=v.textContent.slice(0,-1);else if(v.textContent.length<4)v.textContent=(v.textContent==='0'?'':v.textContent)+d.k;return}
+  if(d.p){S.preset=d.p;S.ri=Math.min(S.ri,rounds().length-1);S.idx=0;render();return}
+  if(d.sv){S.sumv=d.sv;render();return}
+  if(d.v){S.view=d.v;render();scrollTo(0,0);return}
+  if(d.m){S.mode=d.m;render();return}
+  if(d.go){S.idx=+d.go;render();return}
+  if(d.se&&/\|(up|dn|del|l|rt|x)(\||$)/.test(d.se)){const[k0,op,j0]=d.se.split('|'),k=+k0,j=+j0,L=editSecs();
+    if(op==='up'&&k>0)[L[k-1],L[k]]=[L[k],L[k-1]];
+    else if(op==='dn'&&k<L.length-1)[L[k+1],L[k]]=[L[k],L[k+1]];
+    else if(op==='del'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}L.splice(k,1)}
+    else if(op==='l'&&j>0)[L[k].d[j-1],L[k].d[j]]=[L[k].d[j],L[k].d[j-1]];
+    else if(op==='rt'&&j<L[k].d.length-1)[L[k].d[j+1],L[k].d[j]]=[L[k].d[j],L[k].d[j+1]];
+    else if(op==='x'){if(L[k].d.length<2){toast('A section needs at least one destination');return}L[k].d.splice(j,1)}
+    buildSecs();if(S.idx>=SECS.length)S.idx=0;save();render();return}
+  if(b.id==='findb'){openFind();return}
+  if(d.fgo){const i=d.fgo.indexOf('|');goDest(+d.fgo.slice(0,i),d.fgo.slice(i+1));return}
+  if(b.id==='fclose'){$('find').hidden=true;return}
+  if(d.ol){S.ovf.loc=d.ol;if(d.ol==='in'&&!S.dests.some(x=>x.n===S.ovf.dest&&x.t==='small'))S.ovf.dest=(S.dests.find(x=>x.t==='small')||{}).n||'';render();return}
+  if(d.odr){S.ovf.door=d.odr;render();return}
+  if(d.od){S.ovf.dest=d.od;render();return}
+  if(d.del){R().ovf.splice(+d.del,1);render();return}
+  const s=sec();
+  switch(b.id){
+    case 'undo':{const u=undo[s.id];if(u&&u.length){R().cells[s.id]=u.pop();render()}else toast('Nothing to undo');break}
+    case 'copylast':{pushUndo(s);R().cells[s.id]=pad(prevRound().cells[s.id].slice(),s);render();toast('Copied last round. Fix only what changed.');break}
+    case 'clr':{if(b.dataset.sure){pushUndo(s);R().cells[s.id]=Array(NCs(s)).fill(0);render()}else{b.dataset.sure=1;b.textContent='Tap again to clear';b.classList.add('pk')}break}
+    case 'prev':if(S.idx>0){S.idx--;render()}break;
+    case 'next':R().done[s.id]=Date.now();if(S.idx<order().length-1){S.idx++;render()}else{S.view='sum';render()}toast(pipLab(s)+' confirmed');break;
+    case 'oadd':{const o=S.ovf,n=+o.n||0;if(!o.dest||n<=0){toast('Pick a destination and enter a number');break}R().ovf.push({loc:o.loc,door:o.door,dest:o.dest,n});o.n='';render();toast('Added '+n+' for '+o.dest);break}
+    case 'copy':{const t=$('stxt').textContent;navigator.clipboard?.writeText(t).then(()=>toast('Copied'),()=>toast('Copy blocked here. Select the text and copy.'));break}
+    case 'saveR':{const r=R();r.saved=Date.now();S.out=S.out.filter(k=>k!==rk());S.out.push(rk());render();if(S.xlmail){mailRound(r);toast('Round saved. Press Send in the e-mail to update Excel.')}else toast('Round saved on this iPad. Set the Excel e-mail in Settings.');break}
+    case 'layreset':{if(b.dataset.sure){delete S.secs;S.lay={};buildSecs();S.idx=0;save();render();toast('Sections reset')}else{b.dataset.sure=1;b.textContent='Tap again to reset'}break}
+    case 'secadd':{editSecs().push({id:'u'+Date.now(),dr:null,k:'M',r:6,e:3,d:[[S.dests[0].n,8]]});buildSecs();save();render();break}
+    case 'dadd':{const n=$('dnew').value.trim();if(!n)break;if(S.dests.some(x=>x.n.toLowerCase()===n.toLowerCase())){toast('Already in the list');break}S.dests.push({n,t:'metro',a:''});save();render();toast('Added '+n);break}
+    case 'wipe':{if(b.dataset.sure){const keep=S.dests;S=fresh();S.dests=keep;render();toast('Deleted')}else{b.dataset.sure=1;b.textContent='Tap again to delete everything'}break}
+  }
+});
+document.addEventListener('input',e=>{
+  const t=e.target,d=t.dataset;
+  if(d.ex){const[k,q]=splitK(d.ex);adds(R(),k)[q].n=t.value;const s=sec();const j=+t.id.split('-').slice(-2)[0];t.closest('.row').querySelector('.big').textContent=secTotal(s,j);save();return}
+  if(t.id==='fq'){findList();return}
+  if(t.id==='on'){S.ovf.n=t.value;save();return}
+  if(t.id==='odoor'){if(t.value)S.ovf.door=t.value;save();return}
+  if(t.id==='memo'){R().memo=t.value;$('stxt').textContent=summaryText(R(),totals(R()));save();return}
+  if(t.id==='xlmail'){S.xlmail=t.value.trim();save();return}
+  if(d.cm!==undefined){const r=R();r.cmt=r.cmt||{};r.cmt[d.cm]=t.value;save();return}
+  if(d.da){S.dests[+d.da].a=t.value;save();return}
+  if(t.id==='dfind'||t.id==='ofind'){const q=t.value.trim().toLowerCase();
+    if(t.id==='dfind')for(const tr of $('dtab').rows)tr.hidden=q&&!tr.dataset.q.includes(q);
+    else for(const bt of $('obtns').children){const dd=S.dests.find(x=>x.n===bt.dataset.od);bt.hidden=q&&!((dd?dd.n+' '+dd.a:bt.dataset.od).toLowerCase().includes(q))}
+    return}
+});
+document.addEventListener('change',e=>{
+  const t=e.target,d=t.dataset;
+  if(t.id==='date'&&t.value){S.date=t.value;{const np=dayPreset(S.date);if(np!=='normal'&&S.preset!==np){S.preset=np;toast(PRESETS[np]+': switched to '+PRESETS[np]+' count')}else if(np==='normal'&&S.preset==='sat')S.preset='normal'}S.ri=Math.min(S.ri,rounds().length-1);S.idx=0;render();return}
+  if(t.id==='round'){S.ri=+t.value;S.idx=0;render();return}
+  if(d.dt){S.dests[+d.dt].t=t.value;save();return}
+  if(d.dn){renameDest(+d.dn,t.value);return}
+  if(d.se){const[k0,op,j0]=d.se.split('|'),L=editSecs(),x=L[+k0],v=t.value.trim();
+    if(op==='dr')x.dr=v===''?null:(+v||null);else if(op==='r'){x.r=Math.min(12,Math.max(1,+v||1));x.d.forEach(z=>{z.length=Math.min(z.length,2)})}else if(op==='e')x.e=Math.min(6,Math.max(0,+v||0));else if(op==='k')x.k=v;
+    else if(op==='w')x.d[+j0][1]=Math.min(16,Math.max(1,+v||1));else if(op==='n')x.d[+j0][0]=v;else if(op==='add'){if(!v)return;x.d.push([v,1])}
+    buildSecs();save();render();return}
+});
+addEventListener('online',head);addEventListener('offline',head);
+
+function start(data){
+  let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  S=Object.assign(fresh(),saved||{},data&&data.S?data.S:{});
+  if(!S.dests||!S.dests.length)S.dests=D0;
+  if(S.lay&&Object.keys(S.lay).length&&!S.secs){S.secs=SECS0.map(b=>{const L=S.lay[b.id]||{};return {...b,dr:L.dr!==undefined?L.dr:b.dr,k:L.k||b.k,r:+L.r||b.r,e:L.e!==undefined?+L.e:b.e,d:b.d.map(([n,w],j)=>[n,+(L.w&&L.w[j])||w])}})}
+  S.lay={};
+  if(S.secsVer!==2){delete S.secs;S.secsVer=2}/* new Line haul split 18 Dec: old saved layouts are replaced */
+  if(S.secs)S.secs.forEach(b=>b.d.forEach(x=>{if(x[0]==='BNPT')x[0]='BNPF'}));
+  if(S.secs){const g=S.secs.find(b=>b.id==='g4');if(g&&!S.g4swap){const a=g.d.findIndex(x=>x[0]==='Crestmead'),c=g.d.findIndex(x=>x[0]==='Shein Returns');if(a>=0&&c>=0&&a<c){const t=g.d[a];g.d[a]=g.d[c];g.d[c]=t}}S.g4swap=1}
+  buildSecs();
+  S.dests=S.dests.filter(x=>!['Burleigh','Tweed Heads SP','Tweed Heads LP','Tweed Heads Small Parcels','Tweed Heads Large Parcel','Nambour','Casino (Northern Rivers)','SA','Victoria','BNPT','ST Westringia'].includes(x.n));
+  for(const d0 of D0)if(!S.dests.some(x=>x.n===d0.n||(x.a||'').split(',').map(z=>z.trim()).includes(d0.n)))S.dests.push(d0);
+  if(S.idx>=order().length)S.idx=0;
+  if(S.mode==='x')S.mode='fill';
+  if(!PRESETS[S.preset])S.preset='normal';
+  render();
+}
+window.claude?.hot?.snapshot?.(()=>({S}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

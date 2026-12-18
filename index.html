@@ -50,7 +50,7 @@ main{padding:12px max(16px,2vw,env(safe-area-inset-right)) 24px max(16px,2vw,env
 .dests .dband.v{padding:5px 3px!important;writing-mode:vertical-lr;white-space:nowrap;display:block;font-size:13px;padding:5px 3px}
 .dband{border-radius:8px 8px 0 0;padding:4px 4px;font-weight:600;font-size:14px;letter-spacing:-.01em;line-height:1.15;display:flex;align-items:flex-start;text-align:left;overflow:hidden}
 @container (max-width:600px){.dband{font-size:13px;padding:5px 3px}}
-.grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;padding:6px;background:#f3d34a;border-radius:10px}
+.grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;touch-action:none;user-select:none;-webkit-user-select:none;padding:6px;background:#f3d34a;border-radius:10px}
 :root .grid{background:light-dark(#f3d34a,#6b5a12)}
 .c{position:relative;aspect-ratio:1/0.58;border-radius:6px;background:var(--bg);display:grid;place-items:center;font-weight:800;font-size:clamp(18px,2.6vw,30px)}
 .c i{position:absolute;inset:auto 0 0 0;border-radius:0 0 6px 6px;opacity:.9}
@@ -215,7 +215,9 @@ main{padding-top:6px}
 @media (min-width:600px){#pad{align-items:center}#pad .box{border-radius:18px;padding-bottom:14px}}/* brendon: pop-up in the middle, not at the bottom */
 #pad{background:rgba(0,0,0,.7)}#pad .box{background:light-dark(#ffffff,#1e2b25);border:2px solid var(--em);box-shadow:0 16px 48px rgba(0,0,0,.55)}#pad .keys button:not(.ok):not(.del),#pad .locs button:not(.on){background:light-dark(#e9efec,#33443c)}/* brendon: pop-up must stand out from the page */
 #pad .lab{font-size:22px!important;font-weight:700;color:var(--ink)!important;margin-bottom:8px!important}
-.grid .c.hold{outline:4px solid var(--emd);outline-offset:-2px}
+.gwrap{display:flex;gap:8px;align-items:stretch}.gmain{flex:1;min-width:0}
+/* scroll strip: a finger here scrolls the page, never fills cells (brendon 19 Dec) */
+.sstrip{flex:none;width:34px;border-radius:10px;background:var(--card);border:1px solid var(--line);touch-action:pan-y;display:flex;flex-direction:column;justify-content:space-around;align-items:center;color:var(--mute);font-size:20px;user-select:none;-webkit-user-select:none}
 </style>
 <script>/* show any script error on screen, so a problem on an old iPad can be photographed */
 window.addEventListener('error',function(e){var d=document.getElementById('jserr');if(!d){d=document.createElement('div');d.id='jserr';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#c2264b;color:#fff;font:14px/1.4 monospace;padding:10px;border-radius:8px;white-space:pre-wrap';(document.body||document.documentElement).appendChild(d)}d.textContent+='Error: '+e.message+' (line '+e.lineno+':'+e.colno+')\n'});</script>
@@ -396,8 +398,8 @@ function viewCount(){
     return `<div class="row" data-dn="${esc(x[0])}"><span class="dot" style="background:${COLS[j%COLS.length]}"></span><div class="nm">${esc(x[0])}</div><div class="big">${v}</div><div class="exs">${ex}</div>${chips?`<div class="chips">${chips}</div>`:''}${hasCmt()?`<div class="cm"><input type="text" data-cm="${esc(x[0])}" value="${esc((R().cmt||{})[x[0]]||'')}" placeholder="Comment" aria-label="Comment for ${esc(x[0])}"></div>`:''}</div>`}).join('');
   const all=order().map((x,k)=>`<button data-go="${k}" class="${R().done[x.id]?'done':''} ${k===S.idx?'cur':''}" aria-label="${esc(secTitle(x))}">${esc(pipLab(x))}</button>`).join('');
   const gridH=s.num?'':`  <div class="modes" role="group" aria-label="Touch mode">${[['fill','Fill (drag)'],['erase','Erase']].map(([k,v])=>`<button data-m="${k}" class="${S.mode===k?'on':''}">${v}</button>`).join('')}<button id="undo">Undo</button>${pv?'<button id="copylast" class="pk">Same as last round</button>':''}<button id="clr">Clear section</button></div>
-  <div class="dests${s.C>8?' many':''}" style="grid-template-columns:repeat(${s.C},minmax(0,1fr));max-width:${s.C*130}px">${bands}</div>
-  <div class="grid" id="grid" style="--C:${s.C};grid-template-columns:repeat(${s.C},minmax(0,1fr));max-width:${s.C*130}px">${c.map((_,i)=>cellHTML(s,i,c,pv)).join('')}</div>`;
+  <div class="gwrap"><div class="gmain"><div class="dests${s.C>8?' many':''}" style="grid-template-columns:repeat(${s.C},minmax(0,1fr));max-width:${s.C*130}px">${bands}</div>
+  <div class="grid" id="grid" style="--C:${s.C};grid-template-columns:repeat(${s.C},minmax(0,1fr));max-width:${s.C*130}px">${c.map((_,i)=>cellHTML(s,i,c,pv)).join('')}</div></div><div class="sstrip" aria-hidden="true"><span>⇅</span><span>⇅</span><span>⇅</span></div></div>`;
   return `<div class="count"><section>
   <div class="sechead"><h2 class="${secTitle(s).length>30?'lg':''}">${esc(secTitle(s))}</h2><span>${s.k==='M'?'Metro':'Line haul'}${s.w?' · '+esc(s.w):''}</span></div>
   ${s.num?'':gridH}
@@ -493,24 +495,13 @@ function pushUndo(s){(undo[s.id]||(undo[s.id]=[])).push(cells(s).slice());if(und
 function setCell(i,val){const s=sec(),c=cells(s);if(c[i]===val)return;c[i]=val;const el=$('grid').children[i];const pr=prevRound();el.outerHTML=cellHTML(s,i,c,pr&&pr.cells[s.id])}
 function dragVal(i){const s=sec();return S.mode==='erase'?0:S.mode==='x'?(drag.sv<0?0:-1):maxT(s,i)}
 function refreshSide(){const s=sec();const side=document.querySelector('.tot');if(!side)return;const tmp=document.createElement('div');tmp.innerHTML=viewCount();side.replaceWith(tmp.querySelector('.tot'));head();save()}
-/* Finger: a quick swipe scrolls the page; press and hold about 0.3 s, then drag to fill (brendon 19 Dec).
-   Tap still cycles the tiers. Mouse/pen: drag at once, as before. */
-const HOLD=300;let holdT=null;
-function endDrag(){clearTimeout(holdT);holdT=null;document.querySelectorAll('#grid .c.hold').forEach(x=>x.classList.remove('hold'));
-  if(drag){const s=sec(),c=cells(s),u=undo[s.id];if(u&&u.length&&u[u.length-1].join()===c.join())u.pop()}drag=null}
 document.addEventListener('pointerdown',e=>{
-  const c=e.target.closest('#grid .c');if(!c)return;if(e.pointerType!=='touch')e.preventDefault();if(c.dataset.na)return;
-  const i=+c.dataset.i;pushUndo(sec());
-  const touch=e.pointerType==='touch';
-  drag={i,last:i,moved:false,sv:cells(sec())[i],touch,armed:!touch,x:e.clientX,y:e.clientY};
-  if(touch){clearTimeout(holdT);holdT=setTimeout(()=>{if(drag&&drag.touch){drag.armed=true;c.classList.add('hold')}},HOLD)}
+  if(!e.isPrimary||two)return;/* second finger = scroll, see below */
+  const c=e.target.closest('#grid .c');if(!c)return;e.preventDefault();if(c.dataset.na)return;
+  const i=+c.dataset.i;pushUndo(sec());drag={i,last:i,moved:false,sv:cells(sec())[i]};
 });
-/* once armed, stop the page from scrolling while the finger fills cells */
-document.addEventListener('touchmove',e=>{if(drag&&drag.armed)e.preventDefault()},{passive:false});
 document.addEventListener('pointermove',e=>{
-  if(!drag)return;
-  if(!drag.armed){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>10)endDrag();return}/* moved before the hold: it is a scroll */
-  const el=document.elementFromPoint(e.clientX,e.clientY);const c=el&&el.closest('#grid .c');if(!c||c.dataset.na)return;const i=+c.dataset.i;if(i===drag.last)return;
+  if(!drag)return;const el=document.elementFromPoint(e.clientX,e.clientY);const c=el&&el.closest('#grid .c');if(!c||c.dataset.na)return;const i=+c.dataset.i;if(i===drag.last)return;
   if(!drag.moved){drag.moved=true;setCell(drag.i,dragVal(drag.i))}
   drag.last=i;setCell(i,dragVal(i));refreshSide();
 });
@@ -521,9 +512,21 @@ document.addEventListener('pointerup',()=>{
     else if(S.mode==='x')setCell(i,c[i]<0?0:-1);
     else{const m=maxT(s,i);setCell(i,c[i]<0?1:(c[i]+1)%(m+1))}
   }
-  endDrag();refreshSide();
+  const u=undo[s.id];if(u&&u.length&&u[u.length-1].join()===c.join())u.pop();
+  drag=null;refreshSide();
 });
-document.addEventListener('pointercancel',()=>{endDrag();refreshSide()});
+document.addEventListener('pointercancel',()=>{drag=null});
+/* Two fingers on the grid scroll the page (brendon 19 Dec). Cells the first finger filled are put back. */
+let two=null;
+document.addEventListener('touchstart',e=>{
+  if(e.touches.length<2||!e.target.closest('#grid'))return;
+  if(drag){const s=sec(),u=undo[s.id],snap=u&&u[u.length-1];if(snap){const c=cells(s);for(let i=0;i<c.length;i++)if(c[i]!==snap[i])setCell(i,snap[i]);u.pop()}drag=null;refreshSide()}
+  two={y:(e.touches[0].clientY+e.touches[1].clientY)/2};e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{
+  if(!two||e.touches.length<2)return;e.preventDefault();
+  const y=(e.touches[0].clientY+e.touches[1].clientY)/2;window.scrollBy(0,two.y-y);two.y=y},{passive:false});
+document.addEventListener('touchend',e=>{if(two&&e.touches.length<2)two=null});
+document.addEventListener('touchcancel',()=>{two=null});
 
 let padT=null,padMode='n',padKey='';
 const xlLab=v=>!v?'This section':v==='sun'?'Sun Con':v==='in'?'Inside':v;

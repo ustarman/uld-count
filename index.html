@@ -223,10 +223,11 @@ main{padding-top:6px}
 #next2{display:none}
 @media(max-width:600px){.sechead .topgo{display:none}#next2{display:block}}
 .scope[hidden]{display:none!important}
+.grid .c b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}/* number always in the middle of the cell (old Safari put it near the top) */
 </style>
 <script>/* Auto update for the home-screen app (brendon 19 Dec): GitHub Pages is cached for about 10 minutes,
    so on open / return we fetch the page fresh and reload if APPVER changed. Bump APPVER on every release. */
-var APPVER='2026-12-19.3';
+var APPVER='2026-12-19.4';
 (function(){if(!/^https?:/.test(location.protocol))return;
 function check(){fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var APPVER='([^']+)'/);if(m&&m[1]!==APPVER)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}).catch(function(){})}

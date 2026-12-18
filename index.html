@@ -51,18 +51,18 @@ main{padding:12px max(16px,2vw,env(safe-area-inset-right)) 24px max(16px,2vw,env
 .dband{border-radius:8px 8px 0 0;padding:4px 4px;font-weight:600;font-size:14px;letter-spacing:-.01em;line-height:1.15;display:flex;align-items:flex-start;text-align:left;overflow:hidden}
 @container (max-width:600px){.dband{font-size:13px;padding:5px 3px}}
 .grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;touch-action:none;user-select:none;-webkit-user-select:none;padding:6px;background:#f3d34a;border-radius:10px}
-:root .grid{background:light-dark(#f3d34a,#6b5a12)}
+:root .grid{background:light-dark(#f3d34a,#b8961a)}
 .c{position:relative;aspect-ratio:1/0.58;border-radius:6px;background:var(--bg);display:grid;place-items:center;font-weight:800;font-size:clamp(18px,2.6vw,30px)}
 .c i{position:absolute;inset:auto 0 0 0;border-radius:0 0 6px 6px;opacity:.9}
 .c b{position:relative}
 .c small{position:absolute;top:3px;right:5px;font-size:13px;font-weight:600;color:var(--mute)}
-.c.ext{background:var(--bg);--y:light-dark(#e2bf1f,#8a7516)}
+.c.ext{background:var(--bg);--y:light-dark(#e2bf1f,#d4b21f)}
 .c.ext::after,.c.ext::before,.c.ext u{content:"";position:absolute;pointer-events:none}
 .c.ext::after{top:0;bottom:calc(-1 * var(--g));right:calc(-1 * var(--g));width:var(--g);background:repeating-linear-gradient(to bottom,var(--y) 0 8px,transparent 8px 14px)}
 .c.ext::before{left:0;right:calc(-1 * var(--g));bottom:calc(-1 * var(--g));height:var(--g);background:repeating-linear-gradient(to right,var(--y) 0 8px,transparent 8px 14px)}
 .c.ext u{top:0;bottom:calc(-1 * var(--g));left:calc(-1 * var(--g));width:var(--g);background:repeating-linear-gradient(to bottom,var(--y) 0 8px,transparent 8px 14px)}
 .grid{--g:5px;gap:var(--g)!important;padding:var(--g)!important;background:none!important}
-.c:not(.ext){box-shadow:0 0 0 var(--g) light-dark(#f3d34a,#6b5a12)}
+.c:not(.ext){box-shadow:0 0 0 var(--g) light-dark(#f3d34a,#b8961a)}
 .c.ghost b{color:var(--mute);opacity:.45}
 .c.x{background:repeating-linear-gradient(135deg,var(--card) 0 8px,var(--line) 8px 16px);color:var(--mute);font-size:14px}
 .c.f2::after{content:"2";position:absolute;left:5px;top:3px;font-size:13px;font-weight:600;color:var(--mute)}
@@ -224,10 +224,12 @@ main{padding-top:6px}
 @media(max-width:600px){.sechead .topgo{display:none}#next2{display:block}}
 .scope[hidden]{display:none!important}
 .grid .c b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}/* number always in the middle of the cell (old Safari put it near the top) */
+:root{--halo:light-dark(#ffffff,#000000)}
+.grid .c b{text-shadow:0 0 3px var(--halo),0 0 3px var(--halo),0 0 6px var(--halo)}/* numbers stay readable on any colour, day or night (brendon 19 Dec) */
 </style>
 <script>/* Auto update for the home-screen app (brendon 19 Dec): GitHub Pages is cached for about 10 minutes,
    so on open / return we fetch the page fresh and reload if APPVER changed. Bump APPVER on every release. */
-var APPVER='2026-12-19.4';
+var APPVER='2026-12-19.5';
 (function(){if(!/^https?:/.test(location.protocol))return;
 function check(){fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var APPVER='([^']+)'/);if(m&&m[1]!==APPVER)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}).catch(function(){})}

@@ -218,6 +218,10 @@ main{padding-top:6px}
 .gwrap{display:flex;gap:8px;align-items:stretch}.gmain{flex:1;min-width:0}
 /* scroll strip: a finger here scrolls the page, never fills cells (brendon 19 Dec) */
 .sstrip{flex:none;width:34px;border-radius:10px;background:var(--card);border:1px solid var(--line);touch-action:pan-y;display:flex;flex-direction:column;justify-content:space-around;align-items:center;color:var(--mute);font-size:20px;user-select:none;-webkit-user-select:none}
+.sechead .topgo{margin-left:auto;align-self:center;min-height:56px;font-size:20px;padding:0 24px}
+/* Confirm sits top right (brendon 19 Dec: less scrolling); phones keep it in the fixed bottom bar */
+#next2{display:none}
+@media(max-width:600px){.sechead .topgo{display:none}#next2{display:block}}
 </style>
 <script>/* show any script error on screen, so a problem on an old iPad can be photographed */
 window.addEventListener('error',function(e){var d=document.getElementById('jserr');if(!d){d=document.createElement('div');d.id='jserr';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#c2264b;color:#fff;font:14px/1.4 monospace;padding:10px;border-radius:8px;white-space:pre-wrap';(document.body||document.documentElement).appendChild(d)}d.textContent+='Error: '+e.message+' (line '+e.lineno+':'+e.colno+')\n'});</script>
@@ -401,11 +405,11 @@ function viewCount(){
   <div class="gwrap"><div class="gmain"><div class="dests${s.C>8?' many':''}" style="grid-template-columns:repeat(${s.C},minmax(0,1fr));max-width:${s.C*130}px">${bands}</div>
   <div class="grid" id="grid" style="--C:${s.C};grid-template-columns:repeat(${s.C},minmax(0,1fr));max-width:${s.C*130}px">${c.map((_,i)=>cellHTML(s,i,c,pv)).join('')}</div></div><div class="sstrip" aria-hidden="true"><span>⇅</span><span>⇅</span><span>⇅</span></div></div>`;
   return `<div class="count"><section>
-  <div class="sechead"><h2 class="${secTitle(s).length>30?'lg':''}">${esc(secTitle(s))}</h2><span>${s.k==='M'?'Metro':'Line haul'}${s.w?' · '+esc(s.w):''}</span></div>
+  <div class="sechead"><h2 class="${secTitle(s).length>30?'lg':''}">${esc(secTitle(s))}</h2><span>${s.k==='M'?'Metro':'Line haul'}${s.w?' · '+esc(s.w):''}</span><button class="go topgo" id="next">${S.idx<order().length-1?'Confirm, next':'Confirm, finish'}</button></div>
   ${s.num?'':gridH}
   </section><aside class="side"><div class="tot"><h3>This section</h3>${rows}</div>
   </aside></div>
-  <div class="cnav"><div class="pips"><button class="findb" id="findb">Find</button>${all}</div><button class="go" id="next">${S.idx<order().length-1?'Confirm, next':'Confirm, finish'}</button></div>`;
+  <div class="cnav"><div class="pips"><button class="findb" id="findb">Find</button>${all}</div><button class="go" id="next2">${S.idx<order().length-1?'Confirm, next':'Confirm, finish'}</button></div>`;
 }
 
 function viewOvf(){
@@ -578,7 +582,7 @@ document.addEventListener('click',e=>{
     case 'copylast':{pushUndo(s);R().cells[s.id]=pad(prevRound().cells[s.id].slice(),s);render();toast('Copied last round. Fix only what changed.');break}
     case 'clr':{if(b.dataset.sure){pushUndo(s);R().cells[s.id]=Array(NCs(s)).fill(0);render()}else{b.dataset.sure=1;b.textContent='Tap again to clear';b.classList.add('pk')}break}
     case 'prev':if(S.idx>0){S.idx--;render()}break;
-    case 'next':R().done[s.id]=Date.now();if(S.idx<order().length-1){S.idx++;render()}else{S.view='sum';render()}toast(pipLab(s)+' confirmed');break;
+    case 'next':case 'next2':R().done[s.id]=Date.now();if(S.idx<order().length-1){S.idx++;render()}else{S.view='sum';render()}toast(pipLab(s)+' confirmed');break;
     case 'oadd':{const o=S.ovf,n=+o.n||0;if(!o.dest||n<=0){toast('Pick a destination and enter a number');break}R().ovf.push({loc:o.loc,door:o.door,dest:o.dest,n});o.n='';render();toast('Added '+n+' for '+o.dest);break}
     case 'copy':{const t=$('stxt').textContent;navigator.clipboard?.writeText(t).then(()=>toast('Copied'),()=>toast('Copy blocked here. Select the text and copy.'));break}
     case 'saveR':{const r=R();r.saved=Date.now();S.out=S.out.filter(k=>k!==rk());S.out.push(rk());render();if(S.xlmail){mailRound(r);toast('Round saved. Press Send in the e-mail to update Excel.')}else toast('Round saved on this iPad. Set the Excel e-mail in Settings.');break}

@@ -242,7 +242,7 @@ main{padding-top:6px}
 </style>
 <script>/* Auto update for the home-screen app (brendon 19 Dec): GitHub Pages is cached for about 10 minutes,
    so on open / return we fetch the page fresh and reload if APPVER changed. Bump APPVER on every release. */
-var APPVER='2026-12-19.16';
+var APPVER='2026-12-19.17';
 (function(){if(!/^https?:/.test(location.protocol))return;
 function check(){fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var APPVER='([^']+)'/);if(m&&m[1]!==APPVER)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}).catch(function(){})}
@@ -432,7 +432,7 @@ function viewCount(){
     const chips=R().ovf.map((o,q)=>o.dest===x[0]?`<button class="chip" data-del="${q}" aria-label="Remove">${esc((+o.n||0)+'@'+locLab(o))} &#10005;</button>`:'').join('');
     return `<div class="row" data-dn="${esc(x[0])}"><span class="dot" style="background:${COLS[j%COLS.length]}"></span><div class="nm">${esc(x[0])}</div><div class="big">${v}</div><div class="exs">${ex}</div>${chips?`<div class="chips">${chips}</div>`:''}${hasCmt()?`<div class="cm"><input type="text" data-cm="${esc(x[0])}" value="${esc((R().cmt||{})[x[0]]||'')}" placeholder="Comment" aria-label="Comment for ${esc(x[0])}"></div>`:''}</div>`}).join('');
   const all=order().map((x,k)=>`<button data-go="${k}" class="${R().done[x.id]?'done':''} ${k===S.idx?'cur':''}" aria-label="${esc(secTitle(x))}">${esc(pipLab(x))}</button>`).join('');
-  const gridH=s.num?'':`  <div class="modes" role="group" aria-label="Touch mode">${[['fill','Fill (drag)'],['erase','Erase']].map(([k,v])=>`<button data-m="${k}" class="${S.mode===k?'on':''}">${v}</button>`).join('')}<button id="undo">Undo</button>${pv?'<button id="copylast" class="pk">Same as last round</button>':''}<button id="clr">Clear section</button></div>
+  const gridH=s.num?'':`  <div class="modes" role="group" aria-label="Touch mode">${[['fill','Fill (drag)'],['erase','Erase']].map(([k,v])=>`<button data-m="${k}" class="${S.mode===k?'on':''}">${v}</button>`).join('')}<button id="undo">Undo</button><button id="clr">Clear section</button></div>
   <div class="gwrap"><div class="gmain"><div class="dests${s.C>8?' many':''}" style="grid-template-columns:repeat(${s.C},minmax(0,1fr));max-width:${s.C*130}px">${bands}</div>
   <div class="grid" id="grid" style="--C:${s.C};grid-template-columns:repeat(${s.C},minmax(0,1fr));max-width:${s.C*130}px">${c.map((_,i)=>cellHTML(s,i,c,pv)).join('')}</div></div><div class="sstrip" aria-hidden="true"><span>⇅</span><span>⇅</span><span>⇅</span></div></div>`;
   return `<div class="count"><section>
@@ -610,7 +610,6 @@ document.addEventListener('click',e=>{
   const s=sec();
   switch(b.id){
     case 'undo':{const u=undo[s.id];if(u&&u.length){R().cells[s.id]=u.pop();render()}else toast('Nothing to undo');break}
-    case 'copylast':{pushUndo(s);R().cells[s.id]=pad(prevRound().cells[s.id].slice(),s);render();toast('Copied last round. Fix only what changed.');break}
     case 'clr':{if(b.dataset.sure){pushUndo(s);R().cells[s.id]=Array(NCs(s)).fill(0);render()}else{b.dataset.sure=1;b.textContent='Tap again to clear';b.classList.add('pk')}break}
     case 'prev':if(S.idx>0){S.idx--;render()}break;
     case 'next':case 'next2':R().done[s.id]=Date.now();if(S.idx<order().length-1){S.idx++;render()}else{S.view='sum';render()}toast(pipLab(s)+' confirmed');break;

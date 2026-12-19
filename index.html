@@ -245,10 +245,39 @@ nav.tabs button,.modes button,.go{white-space:nowrap}@media(max-width:600px){nav
 .sechead{flex-wrap:nowrap;align-items:flex-start}.sechead h2{flex:1 1 auto;min-width:0}.sechead .topgo{flex:none}/* brendon 12-19: long titles wrap beside the Confirm button, never under it */
 .sechead h2.xl{font-size:clamp(18px,1.9vw,22px)}/* very long titles (Door 60-1) */
 #done .dic{width:76px;height:76px;margin:0 auto 8px;color:var(--em)}#done .dic.dwarn{color:#e08a00}#done .dic svg{width:100%;height:100%}/* brendon 12-19: line icons, not the filled ! circle */
+
+/* brendon 12-19: phone layout */
+.when,.secsel{display:none}
+@media(max-width:600px){
+header{flex-wrap:nowrap;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:8px}
+header h1{font-size:20px;width:auto;white-space:nowrap}
+header .seg,header #date,header #round{display:none}
+.when{display:flex;align-items:center;gap:6px;margin-left:auto;min-height:40px;background:#fff;color:#0b0f0d;font-size:16px;font-weight:700;padding:0 12px;white-space:nowrap}
+.when span{font-size:11px}
+body.hopen header{flex-wrap:wrap}
+body.hopen header .seg{display:flex;width:100%;order:5}
+body.hopen header #date,body.hopen header #round{display:block;order:6}
+nav.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.modes{display:flex;gap:4px}.modes button{flex:1 1 auto;padding:0 6px;font-size:13px;min-height:42px}.modes .ic{margin-right:.2em}
+.dests .dband{font-size:12px!important;padding:4px 3px 6px!important}
+.dests .dband.s{font-size:11px!important}
+.dests .dband.v{font-size:11px!important;padding:4px 2px 6px!important}
+.cnav{flex-wrap:nowrap;gap:6px}
+.cnav .pips{order:0;width:auto;flex:none;overflow:visible;padding:0}
+.cnav .pips button[data-go]{display:none}
+.cnav .findb{min-height:52px;padding:0 12px;font-size:0}.cnav .findb .ic{font-size:20px;margin:0}
+.secsel{display:block;flex:1 1 auto;min-width:0;min-height:52px;font-size:15px;font-weight:700;padding:0 6px}
+.cnav .go{width:auto;flex:none;font-size:17px;padding:0 14px}
+main:has(.cnav){padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+}
+@media(orientation:landscape) and (max-height:500px){
+.sechead .topgo{top:0;min-height:46px;font-size:17px;padding:0 16px}
+.ex{flex-wrap:wrap}
+}
 </style>
 <script>/* Auto update for the home-screen app (brendon 19 Dec): GitHub Pages is cached for about 10 minutes,
    so on open / return we fetch the page fresh and reload if APPVER changed. Bump APPVER on every release. */
-var APPVER='2026-12-19.25';
+var APPVER='2026-12-19.26';
 (function(){if(!/^https?:/.test(location.protocol))return;
 function check(){fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var APPVER='([^']+)'/);if(m&&m[1]!==APPVER)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}).catch(function(){})}
@@ -264,6 +293,7 @@ apply();mq.addEventListener?mq.addEventListener('change',apply):mq.addListener(a
 <body>
 <header>
   <h1><svg class="ic logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5Z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>ULD count</h1>
+  <button id="when" class="when" aria-label="Change day, date or round"></button>
   <div class="seg" id="presets"></div>
   <input type="date" id="date" aria-label="Shift date">
   <select id="round" aria-label="Count round"></select>
@@ -413,6 +443,7 @@ function secCap(s,j){let v=0;for(let i=0;i<s.C*s.r;i++)if(kind(s,i)==='main'&&!s
 function head(){
   $('presets').innerHTML=Object.entries(PRESETS).map(([k,v])=>`<button data-p="${k}" class="${S.preset===k?'on':''}">${v}</button>`).join('');
   $('date').value=S.date;
+  $('when').innerHTML=`${DAYS[dow(S.date)].slice(0,3)} ${S.date.slice(8,10)}/${S.date.slice(5,7)} · ${rounds()[S.ri]} <span>${document.body.classList.contains('hopen')?'&#9650;':'&#9660;'}</span>`;
   $('round').innerHTML=rounds().map((t,i)=>`<option value="${i}" ${i===S.ri?'selected':''}>Round ${t}</option>`).join('');
   const r=R(),done=Object.keys(r.done).length,all=order().length;
   $('scope').innerHTML=`<b>Today: ${S.preset==='post'?'Whole building':'Dispatch side + Northern Rivers'}</b><span>${done} of ${all} sections done${r.ovf.length?' · '+r.ovf.length+' overflow entries':''}</span><span>${r.saved?'Round saved '+new Date(r.saved).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'Not saved yet'}</span><span class="net">${navigator.onLine?'Online':'Offline'} · ${S.out.length} waiting to upload</span>`;
@@ -448,7 +479,7 @@ function viewCount(){
   ${s.num?'':gridH}
   </section><aside class="side"><div class="tot"><h3>This section</h3>${rows}</div>
   </aside></div>
-  <div class="cnav"><div class="pips"><button class="findb" id="findb">${IC('find')}Find</button>${all}</div><button class="go" id="next2">${IC('ok')}${S.idx<order().length-1?'Confirm, next':'Confirm, finish'}</button></div>`;
+  <div class="cnav"><div class="pips"><button class="findb" id="findb">${IC('find')}Find</button>${all}</div><select id="secsel" class="secsel" aria-label="Go to section">${order().map((x,k)=>`<option value="${k}" ${k===S.idx?'selected':''}>${R().done[x.id]?'&#10003; ':''}${esc(pipLab(x))}</option>`).join('')}</select><button class="go" id="next2">${IC('ok')}${S.idx<order().length-1?'Confirm, next':'Confirm, finish'}</button></div>`;
 }
 
 function viewOvf(){
@@ -488,7 +519,7 @@ function viewSum(){
   <div class="panel"><h2>Round ${rounds()[S.ri]}</h2><div class="btns" style="margin-bottom:8px"><button data-sv="dest" class="${byD?'on':''}">By destination</button><button data-sv="loc" class="${byD?'':'on'}">By door / location</button></div><p class="note">${byD?'Pink = ULDs outside the usual section, shown first. 40@D31 means 40 ULDs at Door 31.':'Pink = doors and areas outside the usual sections. Use this to send drivers to a door.'}</p><div class="sum">${cards}</div></div>
   <div class="panel"><h3>Other notes</h3><textarea id="memo" placeholder="For example: Amazon returns 11 ULDs">${esc(r.memo)}</textarea>
   <div class="navbar"><button class="go" id="saveR" style="margin-left:auto">${IC('send')}${r.saved?'Save round again':'Save round'}</button></div>
-  <p class="note">Saved rounds stay on this iPad, even with no signal. Upload to the SharePoint list and the group email come in the next step.</p></div>`;
+</div>`;
 }
 
 function viewSet(){
@@ -595,7 +626,7 @@ document.addEventListener('click',e=>{
   if(d.more){const L=adds(R(),d.more);if(!L.length)L.push({n:'',loc:''});L.push({n:'',loc:''});render();openLoc(d.more+'#'+(L.length-1));return}
   if(d.rm){const[k,q]=splitK(d.rm);adds(R(),k).splice(q,1);render();return}
   if(d.k){const v=$('padval');if(d.k==='OK')closePad(true);else if(d.k==='C')v.textContent='';else if(d.k==='B')v.textContent=v.textContent.slice(0,-1);else if(v.textContent.length<4)v.textContent=(v.textContent==='0'?'':v.textContent)+d.k;return}
-  if(d.p){S.preset=d.p;S.ri=Math.min(S.ri,rounds().length-1);S.idx=0;render();return}
+  if(d.p){document.body.classList.remove('hopen');S.preset=d.p;S.ri=Math.min(S.ri,rounds().length-1);S.idx=0;render();return}
   if(d.sv){S.sumv=d.sv;render();return}
   if(d.v){S.view=d.v;render();scrollTo(0,0);return}
   if(d.m){S.mode=d.m;render();return}
@@ -617,6 +648,7 @@ document.addEventListener('click',e=>{
   if(d.del){R().ovf.splice(+d.del,1);render();return}
   const s=sec();
   switch(b.id){
+    case 'when':document.body.classList.toggle('hopen');head();break;
     case 'undo':{const u=undo[s.id];if(u&&u.length){R().cells[s.id]=u.pop();render()}else toast('Nothing to undo');break}
     case 'clr':{if(b.dataset.sure){pushUndo(s);R().cells[s.id]=Array(NCs(s)).fill(0);render()}else{b.dataset.sure=1;b.textContent='Tap again to clear';b.classList.add('pk')}break}
     case 'prev':if(S.idx>0){S.idx--;render()}break;
@@ -651,7 +683,8 @@ document.addEventListener('change',e=>{
   if(e.target.id==='xlmail'){S.xlmail=e.target.value.trim();xlEdit=false;save();render();if(S.xlmail)toast('Excel e-mail saved and locked');return}
   const t=e.target,d=t.dataset;
   if(t.id==='date'&&t.value){S.date=t.value;{const np=dayPreset(S.date);if(np!=='normal'&&S.preset!==np){S.preset=np;toast(PRESETS[np]+': switched to '+PRESETS[np]+' count')}else if(np==='normal'&&S.preset==='sat')S.preset='normal'}S.ri=Math.min(S.ri,rounds().length-1);S.idx=0;render();return}
-  if(t.id==='round'){S.ri=+t.value;S.idx=0;render();return}
+  if(t.id==='secsel'){S.idx=+t.value;render();return}
+  if(t.id==='round'){document.body.classList.remove('hopen');S.ri=+t.value;S.idx=0;render();return}
   if(d.dt){S.dests[+d.dt].t=t.value;save();return}
   if(d.dn){renameDest(+d.dn,t.value);return}
   if(d.se){const[k0,op,j0]=d.se.split('|'),L=editSecs(),x=L[+k0],v=t.value.trim();

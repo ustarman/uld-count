@@ -243,10 +243,11 @@ html,body{touch-action:pan-x pan-y}/* brendon 12-19: no pinch zoom, scroll only 
 nav.tabs button,.modes button,.go{white-space:nowrap}@media(max-width:600px){nav.tabs .ic,.modes .ic{margin-right:.25em}}
 .ic{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:.4em;flex:none}header h1 .logo{width:1.05em;height:1.05em;margin-right:.35em;vertical-align:-.15em}.pips button .ic{width:1em;height:1em;margin-right:.25em}.go .ic{stroke-width:3}
 .sechead{flex-wrap:nowrap;align-items:flex-start}.sechead h2{flex:1 1 auto;min-width:0}.sechead .topgo{flex:none}/* brendon 12-19: long titles wrap beside the Confirm button, never under it */
+.sechead h2.xl{font-size:clamp(18px,1.9vw,22px)}/* very long titles (Door 60-1) */
 </style>
 <script>/* Auto update for the home-screen app (brendon 19 Dec): GitHub Pages is cached for about 10 minutes,
    so on open / return we fetch the page fresh and reload if APPVER changed. Bump APPVER on every release. */
-var APPVER='2026-12-19.22';
+var APPVER='2026-12-19.23';
 (function(){if(!/^https?:/.test(location.protocol))return;
 function check(){fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var APPVER='([^']+)'/);if(m&&m[1]!==APPVER)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}).catch(function(){})}
@@ -325,7 +326,7 @@ function buildSecs(){let sn=0;SECS=baseSecs().map((b,k)=>{let c=0;if(!b.nm)sn++;
   const C=Math.max(1,c),r=Math.max(...dep),e=Math.max(0,+b.e||0),blk=new Set((b.blk||[]).map(([l,w])=>w*C+l));
   return {id:b.id,sn,nm:b.nm||'',num:!!b.num,dr:b.dr,k:b.k,dep,tie,blk,r,e,ee:Array.isArray(b.ee)?dep.map((_,q)=>Math.max(0,+(b.ee[q]??e))):null,T:+b.x>0?Math.min(r+e,+b.x):(Array.isArray(b.ee)?Math.max(...dep.map((dd,q)=>dd+Math.max(0,+(b.ee[q]??e)))):r+e),C,w:b.w||'',t:b.t||'',f2:!!b.f2,d,n:b.nm?(b.nm==='Pre-sort'?'Door '+b.dr+' pre-sort':b.nm):'Section '+sn}})}
 const full=s=>s.nm?(s.dr?`Door ${s.dr} - ${s.nm}`:s.nm):s.dr?`Door ${s.dr} - Section ${s.sn}`:s.n;
-const secTitle=s=>s.nm||!s.dr?full(s):`Door ${s.dr} - ${s.t||s.d.map(x=>x[0]).join(', ')}`;
+const secTitle=s=>s.nm||!s.dr?full(s):`Door ${s.dr} - ${s.d.map(x=>x[0]).join(', ')}`/* brendon 12-19: all names, no 'DCs' */;
 function renameDest(i,v){const o=S.dests[i].n;v=v.trim();
   if(!v||v===o||S.dests.some(x=>x.n===v)){if(v&&v!==o)toast('That name is already used');render();return}
   S.dests[i].n=v;S.dests[i].a=[S.dests[i].a,o].filter(Boolean).join(', ');
@@ -442,7 +443,7 @@ function viewCount(){
   <div class="gwrap"><div class="gmain"><div class="dests${s.C>8?' many':''}" style="grid-template-columns:repeat(${s.C},minmax(0,1fr));max-width:${s.C*130}px">${bands}</div>
   <div class="grid" id="grid" style="--C:${s.C};grid-template-columns:repeat(${s.C},minmax(0,1fr));max-width:${s.C*130}px">${c.map((_,i)=>cellHTML(s,i,c,pv)).join('')}</div></div><div class="sstrip" aria-hidden="true"><span>⇅</span><span>⇅</span><span>⇅</span></div></div>`;
   return `<div class="count"><section>
-  <div class="sechead"><h2 class="${secTitle(s).length>30?'lg':''}">${esc(secTitle(s))}</h2>${s.w?'<span>'+esc(s.w)+'</span>':''}<button class="go topgo" id="next">${IC('ok')}${S.idx<order().length-1?'Confirm, next':'Confirm, finish'}</button></div>
+  <div class="sechead"><h2 class="${secTitle(s).length>70?'lg xl':secTitle(s).length>30?'lg':''}">${esc(secTitle(s)).split(', ').map(x=>x.replace(/ /g,'&nbsp;')).join(', ')}</h2>${s.w?'<span>'+esc(s.w)+'</span>':''}<button class="go topgo" id="next">${IC('ok')}${S.idx<order().length-1?'Confirm, next':'Confirm, finish'}</button></div>
   ${s.num?'':gridH}
   </section><aside class="side"><div class="tot"><h3>This section</h3>${rows}</div>
   </aside></div>

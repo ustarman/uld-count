@@ -239,7 +239,7 @@ main{padding-top:6px}
 </style>
 <script>/* Auto update for the home-screen app (brendon 19 Dec): GitHub Pages is cached for about 10 minutes,
    so on open / return we fetch the page fresh and reload if APPVER changed. Bump APPVER on every release. */
-var APPVER='2026-12-19.8';
+var APPVER='2026-12-19.9';
 (function(){if(!/^https?:/.test(location.protocol))return;
 function check(){fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var APPVER='([^']+)'/);if(m&&m[1]!==APPVER)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}).catch(function(){})}
@@ -377,7 +377,7 @@ function xlPayload(r){const T=totals(r),cm=r.cmt||{},rows=[];
 function showDone(r){const O=order(),miss=O.filter(s=>!r.done[s.id]),T=totals(r),tot=Object.values(T).reduce((a,t)=>a+t.total,0);
   $('donebox').innerHTML=`<div class="ck${miss.length?' warn':''}">${miss.length?'!':'&#10003;'}</div><h3>Round ${rounds()[S.ri]} saved</h3><div class="dl">${S.date.split('-').reverse().join('/')} · ${PRESETS[S.preset]}</div><div class="dl"><b>${O.length-miss.length} of ${O.length}</b> sections confirmed</div>${miss.length?`<div class="miss">Not confirmed: ${miss.slice(0,4).map(pipLab).join(', ')}${miss.length>4?` and ${miss.length-4} more`:''}</div>`:''}<div class="dl">Total ULDs: <b>${tot}</b></div><div class="nx">${S.xlmail?'Now press <b>Send</b> in the e-mail. Excel updates in 1-3 minutes.':'Excel e-mail is not set. Set it in Settings.'}</div><div class="bt">${S.xlmail?'<button id="dmail">Open e-mail again</button>':''}<button id="dok" class="go">OK</button></div>`;
   $('done').hidden=false}
-function mailRound(r){const P=xlPayload(r),sub=`ULD COUNT - ${P.sheet} ${P.round} - ${S.date.split('-').reverse().join('/')}`;
+function mailRound(r){const P=xlPayload(r),sub=`DOCKAPP - ${P.sheet} ${P.round} - ${S.date.split('-').reverse().join('/')}`;
   const body=summaryText(r,totals(r))+'\n\nULD-DATA-START\n'+(({rows,...h})=>JSON.stringify(h).slice(0,-1)+',"rows":[\n'+rows.map(({app,...z})=>JSON.stringify(z)).join(',\n')+'\n]}')(P)/* one row per line so e-mail line wrapping does not cut the JSON */+'\nULD-DATA-END';
   const a=document.createElement('a');a.href='mailto:'+encodeURIComponent(S.xlmail)+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body);a.target='_top';document.body.appendChild(a);a.click();a.remove()}
 /* group by location: [{lab,of,total,items:[{n,v}]}] */

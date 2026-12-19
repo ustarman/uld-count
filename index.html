@@ -230,7 +230,7 @@ main{padding-top:6px}
 .gwrap{display:flex;gap:8px;align-items:stretch}.gmain{flex:1;min-width:0}
 /* scroll strip: a finger here scrolls the page, never fills cells (brendon 19 Dec) */
 .sstrip{flex:none;width:34px;border-radius:10px;background:var(--card);border:1px solid var(--line);touch-action:pan-y;display:flex;flex-direction:column;justify-content:space-around;align-items:center;color:var(--mute);font-size:20px;user-select:none;-webkit-user-select:none}
-.sechead .topgo{margin-left:auto;align-self:center;position:relative;top:-15px;/* brendon 12-19: 15px higher */min-height:56px;font-size:20px;padding:0 24px}
+.sechead .topgo{margin-left:auto;align-self:center;position:relative;top:-15px;/* brendon 12-19: 15px higher */background:#d81b60;border-color:#d81b60;color:#fff;min-height:56px;font-size:20px;padding:0 24px}
 /* Confirm sits top right (brendon 19 Dec: less scrolling); phones keep it in the fixed bottom bar */
 #next2{display:none}
 @media(max-width:600px){.sechead .topgo{display:none}#next2{display:block}}
@@ -238,10 +238,11 @@ main{padding-top:6px}
 .grid .c b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}/* number always in the middle of the cell (old Safari put it near the top) */
 :root{--halo:light-dark(#ffffff,#000000)}
 .grid .c b{text-shadow:0 0 3px var(--halo),0 0 3px var(--halo),0 0 6px var(--halo)}/* numbers stay readable on any colour, day or night (brendon 19 Dec) */
+#next2{background:#d81b60!important;border-color:#d81b60!important;color:#fff!important}/* brendon 12-19: Confirm button deep pink */
 </style>
 <script>/* Auto update for the home-screen app (brendon 19 Dec): GitHub Pages is cached for about 10 minutes,
    so on open / return we fetch the page fresh and reload if APPVER changed. Bump APPVER on every release. */
-var APPVER='2026-12-19.15';
+var APPVER='2026-12-19.16';
 (function(){if(!/^https?:/.test(location.protocol))return;
 function check(){fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var APPVER='([^']+)'/);if(m&&m[1]!==APPVER)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}).catch(function(){})}

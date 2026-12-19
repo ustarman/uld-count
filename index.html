@@ -178,6 +178,16 @@ main{padding-top:6px}
 .ex input,#on{cursor:pointer;text-align:center;font-weight:700}
 #pad{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
 #pad[hidden]{display:none}
+#done{position:fixed;inset:0;z-index:21;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px}
+#done[hidden]{display:none}
+#done .box{background:light-dark(#ffffff,#1e2b25);border:2px solid var(--em);box-shadow:0 16px 48px rgba(0,0,0,.55);border-radius:18px;padding:22px 20px 18px;width:min(440px,100%);text-align:center}
+#done .ck{width:72px;height:72px;border-radius:50%;background:var(--em);color:#fff;font-size:44px;font-weight:800;line-height:72px;margin:0 auto 10px}
+#done .ck.warn{background:var(--bad)}
+#done h3{font-size:22px;margin:0 0 6px}
+#done .dl{font-size:17px;margin:4px 0}
+#done .miss{font-size:15px;color:var(--bad);margin:6px 0}
+#done .nx{font-size:16px;margin:12px 0 14px;padding:10px;border-radius:10px;background:light-dark(#e9efec,#33443c)}
+#done .bt{display:flex;gap:8px}#done .bt button{flex:1;min-height:54px;font-size:18px}
 #find{position:fixed;inset:0;z-index:15;background:rgba(0,0,0,.45);display:flex;justify-content:center;align-items:flex-start;padding:max(12px,env(safe-area-inset-top)) 12px 12px}
 #find[hidden]{display:none}
 #find .box{background:var(--bg);border-radius:16px;width:min(760px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden}
@@ -229,7 +239,7 @@ main{padding-top:6px}
 </style>
 <script>/* Auto update for the home-screen app (brendon 19 Dec): GitHub Pages is cached for about 10 minutes,
    so on open / return we fetch the page fresh and reload if APPVER changed. Bump APPVER on every release. */
-var APPVER='2026-12-19.7';
+var APPVER='2026-12-19.8';
 (function(){if(!/^https?:/.test(location.protocol))return;
 function check(){fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var APPVER='([^']+)'/);if(m&&m[1]!==APPVER)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}).catch(function(){})}
@@ -254,6 +264,7 @@ apply();mq.addEventListener?mq.addEventListener('change',apply):mq.addListener(a
 <main id="app"></main>
 <div class="toast" id="toast"></div>
 <div id="find" hidden><div class="box" role="dialog" aria-label="Find destination"><div class="fhead"><input id="fq" type="search" placeholder="Type a destination, for example Mackay" autocomplete="off"><button id="fclose">Close</button></div><div class="flist" id="flist"></div></div></div>
+<div id="done" hidden><div class="box" role="dialog" aria-label="Round saved" id="donebox"></div></div>
 <div id="pad" hidden><div class="box" role="dialog" aria-label="Number pad"><div class="lab" id="padlab"></div><div class="locs" id="padlocs"></div><div class="val" id="padval"></div><div class="keys"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="C">Clear</button><button data-k="0">0</button><button data-k="B" aria-label="Delete">&#9003;</button><button class="ok" data-k="OK">Done</button></div></div></div>
 <script>
 (function(){ /* function scope, not a bare block: old Safari (iPadOS 17) could not see block consts from block functions */
@@ -362,6 +373,10 @@ function xlPayload(r){const T=totals(r),cm=r.cmt||{},rows=[];
     if(hasCmt())row.comment=(cm[n]||'').trim();
     if(r.done[sec.id]||row.value||row.comment)rows.push(row)}/* skip sections not counted yet, so Excel cells typed by hand stay */
   return {sheet:S.preset==='post'?'Sunday':DAYS[dow(S.date)],roundIndex:S.ri,round:rounds()[S.ri],date:S.date,rows}}
+/* brendon 12-19: confirmation pop-up after Save round */
+function showDone(r){const O=order(),miss=O.filter(s=>!r.done[s.id]),T=totals(r),tot=Object.values(T).reduce((a,t)=>a+t.total,0);
+  $('donebox').innerHTML=`<div class="ck${miss.length?' warn':''}">${miss.length?'!':'&#10003;'}</div><h3>Round ${rounds()[S.ri]} saved</h3><div class="dl">${S.date.split('-').reverse().join('/')} · ${PRESETS[S.preset]}</div><div class="dl"><b>${O.length-miss.length} of ${O.length}</b> sections confirmed</div>${miss.length?`<div class="miss">Not confirmed: ${miss.slice(0,4).map(pipLab).join(', ')}${miss.length>4?` and ${miss.length-4} more`:''}</div>`:''}<div class="dl">Total ULDs: <b>${tot}</b></div><div class="nx">${S.xlmail?'Now press <b>Send</b> in the e-mail. Excel updates in 1-3 minutes.':'Excel e-mail is not set. Set it in Settings.'}</div><div class="bt">${S.xlmail?'<button id="dmail">Open e-mail again</button>':''}<button id="dok" class="go">OK</button></div>`;
+  $('done').hidden=false}
 function mailRound(r){const P=xlPayload(r),sub=`ULD COUNT - ${P.sheet} ${P.round} - ${S.date.split('-').reverse().join('/')}`;
   const body=summaryText(r,totals(r))+'\n\nULD-DATA-START\n'+(({rows,...h})=>JSON.stringify(h).slice(0,-1)+',"rows":[\n'+rows.map(({app,...z})=>JSON.stringify(z)).join(',\n')+'\n]}')(P)/* one row per line so e-mail line wrapping does not cut the JSON */+'\nULD-DATA-END';
   const a=document.createElement('a');a.href='mailto:'+encodeURIComponent(S.xlmail)+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body);a.target='_top';document.body.appendChild(a);a.click();a.remove()}
@@ -456,7 +471,7 @@ function viewSum(){
   const names=Object.keys(T).sort((a,b)=>(T[b].of-T[a].of)||ordIdx(a)-ordIdx(b));
   const byD=S.sumv!=='loc';
   const cards=(byD?names.map(n=>{const t=T[n];return `<div class="d ${t.of?'of':''}"><div class="line" style="justify-content:space-between"><b>${esc(n)}</b><span class="big">${t.total}</span></div><p>${t.parts.map(p=>p.of?`<b>${esc(partTxt(p))}</b>`:esc(partTxt(p))).join(', ')}</p></div>`}):byLoc(T).map(g=>`<div class="d ${g.of?'of':''}"><div class="line" style="justify-content:space-between"><b style="font-size:22px">${esc(g.lab)}</b><span class="big">${g.total}</span></div><p>${g.items.map(x=>`${esc(x.n)} <b>${x.v}</b>`).join(' · ')}</p></div>`)).join('')||'<p class="note">Nothing counted yet for this round.</p>';
-  return `${miss.length?`<div class="warn">Not counted yet: ${miss.map(s=>esc(s.n)).join(', ')}</div>`:''}
+  return `${miss.length?`<div class="warn">Not counted yet: ${miss.map(s=>esc(pipLab(s))).join(', ')}</div>`:''}
   <div class="panel"><h2>Round ${rounds()[S.ri]}</h2><div class="btns" style="margin-bottom:8px"><button data-sv="dest" class="${byD?'on':''}">By destination</button><button data-sv="loc" class="${byD?'':'on'}">By door / location</button></div><p class="note">${byD?'Pink = ULDs outside the usual section, shown first. 40@D31 means 40 ULDs at Door 31.':'Pink = doors and areas outside the usual sections. Use this to send drivers to a door.'}</p><div class="sum">${cards}</div></div>
   <div class="panel"><h3>Other notes</h3><textarea id="memo" placeholder="For example: Amazon returns 11 ULDs">${esc(r.memo)}</textarea>
   <h3>Email text</h3><pre id="stxt">${esc(summaryText(r,T))}</pre>
@@ -596,7 +611,9 @@ document.addEventListener('click',e=>{
     case 'next':case 'next2':R().done[s.id]=Date.now();if(S.idx<order().length-1){S.idx++;render()}else{S.view='sum';render()}toast(pipLab(s)+' confirmed');break;
     case 'oadd':{const o=S.ovf,n=+o.n||0;if(!o.dest||n<=0){toast('Pick a destination and enter a number');break}R().ovf.push({loc:o.loc,door:o.door,dest:o.dest,n});o.n='';render();toast('Added '+n+' for '+o.dest);break}
     case 'copy':{const t=$('stxt').textContent;navigator.clipboard?.writeText(t).then(()=>toast('Copied'),()=>toast('Copy blocked here. Select the text and copy.'));break}
-    case 'saveR':{const r=R();r.saved=Date.now();S.out=S.out.filter(k=>k!==rk());S.out.push(rk());render();if(S.xlmail){mailRound(r);toast('Round saved. Press Send in the e-mail to update Excel.')}else toast('Round saved on this iPad. Set the Excel e-mail in Settings.');break}
+    case 'saveR':{const r=R();r.saved=Date.now();S.out=S.out.filter(k=>k!==rk());S.out.push(rk());render();showDone(r);if(S.xlmail)mailRound(r);break}
+    case 'dmail':mailRound(R());break;
+    case 'dok':$('done').hidden=true;break;
     case 'layreset':{if(b.dataset.sure){delete S.secs;S.lay={};buildSecs();S.idx=0;save();render();toast('Sections reset')}else{b.dataset.sure=1;b.textContent='Tap again to reset'}break}
     case 'secadd':{editSecs().push({id:'u'+Date.now(),dr:null,k:'M',r:6,e:3,d:[[S.dests[0].n,8]]});buildSecs();save();render();break}
     case 'dadd':{const n=$('dnew').value.trim();if(!n)break;if(S.dests.some(x=>x.n.toLowerCase()===n.toLowerCase())){toast('Already in the list');break}S.dests.push({n,t:'metro',a:''});save();render();toast('Added '+n);break}

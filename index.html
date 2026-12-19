@@ -241,7 +241,7 @@ main{padding-top:6px}
 </style>
 <script>/* Auto update for the home-screen app (brendon 19 Dec): GitHub Pages is cached for about 10 minutes,
    so on open / return we fetch the page fresh and reload if APPVER changed. Bump APPVER on every release. */
-var APPVER='2026-12-19.13';
+var APPVER='2026-12-19.14';
 (function(){if(!/^https?:/.test(location.protocol))return;
 function check(){fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var APPVER='([^']+)'/);if(m&&m[1]!==APPVER)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}).catch(function(){})}
@@ -478,8 +478,7 @@ function viewSum(){
   return `${miss.length?`<div class="warn">Not counted yet: ${miss.map(s=>esc(pipLab(s))).join(', ')}</div>`:''}
   <div class="panel"><h2>Round ${rounds()[S.ri]}</h2><div class="btns" style="margin-bottom:8px"><button data-sv="dest" class="${byD?'on':''}">By destination</button><button data-sv="loc" class="${byD?'':'on'}">By door / location</button></div><p class="note">${byD?'Pink = ULDs outside the usual section, shown first. 40@D31 means 40 ULDs at Door 31.':'Pink = doors and areas outside the usual sections. Use this to send drivers to a door.'}</p><div class="sum">${cards}</div></div>
   <div class="panel"><h3>Other notes</h3><textarea id="memo" placeholder="For example: Amazon returns 11 ULDs">${esc(r.memo)}</textarea>
-  <h3>Email text</h3><pre id="stxt">${esc(summaryText(r,T))}</pre>
-  <div class="navbar"><button id="copy">Copy text</button><button class="go" id="saveR">${r.saved?'Save round again':'Save round'}</button></div>
+  <div class="navbar"><button class="go" id="saveR" style="margin-left:auto">${r.saved?'Save round again':'Save round'}</button></div>
   <p class="note">Saved rounds stay on this iPad, even with no signal. Upload to the SharePoint list and the group email come in the next step.</p></div>`;
 }
 
@@ -615,7 +614,6 @@ document.addEventListener('click',e=>{
     case 'prev':if(S.idx>0){S.idx--;render()}break;
     case 'next':case 'next2':R().done[s.id]=Date.now();if(S.idx<order().length-1){S.idx++;render()}else{S.view='sum';render()}toast(pipLab(s)+' confirmed');break;
     case 'oadd':{const o=S.ovf,n=+o.n||0;if(!o.dest||n<=0){toast('Pick a destination and enter a number');break}R().ovf.push({loc:o.loc,door:o.door,dest:o.dest,n});o.n='';render();toast('Added '+n+' for '+o.dest);break}
-    case 'copy':{const t=$('stxt').textContent;navigator.clipboard?.writeText(t).then(()=>toast('Copied'),()=>toast('Copy blocked here. Select the text and copy.'));break}
     case 'saveR':{const r=R();r.saved=Date.now();S.out=S.out.filter(k=>k!==rk());S.out.push(rk());render();showDone(r);if(S.xlmail)mailRound(r);break}
     case 'dmail':mailRound(R());break;
     case 'xlchg':{padMode='pin';padT=null;$('pad').classList.remove('lm');$('pad').classList.add('pin');$('padlocs').hidden=true;$('padval').textContent='';$('padlab').textContent='Enter passcode to change the Excel e-mail';$('pad').hidden=false;break}
@@ -632,7 +630,7 @@ document.addEventListener('input',e=>{
   if(t.id==='fq'){findList();return}
   if(t.id==='on'){S.ovf.n=t.value;save();return}
   if(t.id==='odoor'){if(t.value)S.ovf.door=t.value;save();return}
-  if(t.id==='memo'){R().memo=t.value;$('stxt').textContent=summaryText(R(),totals(R()));save();return}
+  if(t.id==='memo'){R().memo=t.value;save();return}
   if(t.id==='xlmail'){S.xlmail=t.value.trim();save();return}
   if(d.cm!==undefined){const r=R();r.cmt=r.cmt||{};r.cmt[d.cm]=t.value;save();return}
   if(d.da){S.dests[+d.da].a=t.value;save();return}

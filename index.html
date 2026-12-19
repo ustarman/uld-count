@@ -180,6 +180,7 @@ main{padding-top:6px}
 #pad[hidden]{display:none}
 #done{position:fixed;inset:0;z-index:21;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px}
 #done[hidden]{display:none}
+#pad.pin .val{-webkit-text-security:disc;letter-spacing:8px}
 .xllock{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:17px}.xllock button{min-height:44px;padding:0 16px}
 #done .box{background:light-dark(#ffffff,#1e2b25);border:2px solid var(--em);box-shadow:0 16px 48px rgba(0,0,0,.55);border-radius:18px;padding:22px 20px 18px;width:min(440px,100%);text-align:center}
 #done .ck{width:72px;height:72px;border-radius:50%;background:var(--em);color:#fff;font-size:44px;font-weight:800;line-height:72px;margin:0 auto 10px}
@@ -240,7 +241,7 @@ main{padding-top:6px}
 </style>
 <script>/* Auto update for the home-screen app (brendon 19 Dec): GitHub Pages is cached for about 10 minutes,
    so on open / return we fetch the page fresh and reload if APPVER changed. Bump APPVER on every release. */
-var APPVER='2026-12-19.11';
+var APPVER='2026-12-19.12';
 (function(){if(!/^https?:/.test(location.protocol))return;
 function check(){fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var APPVER='([^']+)'/);if(m&&m[1]!==APPVER)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}).catch(function(){})}
@@ -375,7 +376,8 @@ function xlPayload(r){const T=totals(r),cm=r.cmt||{},rows=[];
     if(r.done[sec.id]||row.value||row.comment)rows.push(row)}/* skip sections not counted yet, so Excel cells typed by hand stay */
   return {sheet:S.preset==='post'?'Sunday':DAYS[dow(S.date)],roundIndex:S.ri,round:rounds()[S.ri],date:S.date,rows}}
 /* brendon 12-19: confirmation pop-up after Save round */
-let xlEdit=false;
+let xlEdit=false;const XLDEF='byung.yun@auspost.com.au';/* brendon 12-19: default receiver */
+const pinH=v=>{let x=2166136261;for(const c of 'uldcount-salt:'+v){x^=c.charCodeAt(0);x=Math.imul(x,16777619)>>>0}return x.toString(36)},PINH='6ytnej';/* settings passcode (hashed) */
 function showDone(r){const O=order(),miss=O.filter(s=>!r.done[s.id]),T=totals(r),tot=Object.values(T).reduce((a,t)=>a+t.total,0);
   $('donebox').innerHTML=`<div class="ck${miss.length?' warn':''}">${miss.length?'!':'&#10003;'}</div><h3>Round ${rounds()[S.ri]} saved</h3><div class="dl">${S.date.split('-').reverse().join('/')} · ${PRESETS[S.preset]}</div><div class="dl"><b>${O.length-miss.length} of ${O.length}</b> sections confirmed</div>${miss.length?`<div class="miss">Not confirmed: ${miss.slice(0,4).map(pipLab).join(', ')}${miss.length>4?` and ${miss.length-4} more`:''}</div>`:''}<div class="dl">Total ULDs: <b>${tot}</b></div><div class="nx">${S.xlmail?'Now press <b>Send</b> in the e-mail. Excel updates in 1-3 minutes.':'Excel e-mail is not set. Set it in Settings.'}</div><div class="bt">${S.xlmail?'<button id="dmail">Open e-mail again</button>':''}<button id="dok" class="go">OK</button></div>`;
   $('done').hidden=false}
@@ -493,7 +495,7 @@ function viewSet(){
   return `<div class="panel"><h2>Destinations</h2>
   <div class="scroll"><table><thead><tr><th>Name</th></tr></thead><tbody id="dtab">${rows}</tbody></table></div></div>
   <div class="panel"><h2>Sections</h2><p class="note">In walking order. Destinations go left to right. Lines = how many lines each destination uses. Spots per line = places inside the yellow line; dashed spots are extra places at the back.</p><div class="list">${secs}</div><div class="navbar"><button id="secadd">+ Add section</button><button id="layreset" class="pk">Reset to dock survey</button></div></div>
-  <p class="note">App version ${esc(window.APPVER||'')}</p><div class="panel"><h3>Excel update</h3><p class="note">Save round opens an e-mail to this address. Press Send and the weekly Dock Count Excel is updated.</p>${S.xlmail&&!xlEdit?`<div class="xllock"><span>&#128274; <b>${esc(S.xlmail)}</b></span><button id="xlchg">Change</button></div><p class="note">Locked. Only the supervisor changes this. A wrong address means Excel is not updated.</p>`:`<input id="xlmail" type="email" placeholder="E-mail address" value="${esc(S.xlmail||'')}" style="width:min(420px,100%)">`}</div>
+  <p class="note">App version ${esc(window.APPVER||'')}</p><div class="panel"><h3>Excel update</h3><p class="note">Save round opens an e-mail to this address. Press Send and the weekly Dock Count Excel is updated.</p>${S.xlmail&&!xlEdit?`<div class="xllock"><span>&#128274; <b>${esc(S.xlmail)}</b></span><button id="xlchg">Change</button></div><p class="note">Locked. Changing it needs the passcode. A wrong address means Excel is not updated.</p>`:`<input id="xlmail" type="email" placeholder="E-mail address" value="${esc(S.xlmail||'')}" style="width:min(420px,100%)">`}</div>
   <div class="panel"><h3>Data on this iPad</h3><div class="navbar"><button id="wipe" class="pk">Delete all saved counts</button></div></div>`;
 }
 
@@ -571,6 +573,7 @@ function setLoc(v){const[k,q]=splitK(padKey);adds(R(),k)[q].loc=v;$('pad').hidde
 function openPad(inp){padMode='n';$('pad').classList.remove('lm');$('padlocs').hidden=true;padT=inp;$('padval').textContent=inp.value||'';const row=inp.closest('.row');$('padlab').textContent=inp.id==='on'?'ULDs for '+S.ovf.dest+' @ '+locLab(S.ovf):'Additional ULDs for '+(row?row.querySelector('.nm').textContent:'');$('pad').hidden=false}
 function closePad(save){
   if(padMode==='door'){if(save&&$('padval').textContent)setLoc('D'+$('padval').textContent);else{$('pad').hidden=true}padMode='n';return}
+  if(padMode==='pin'){const v=$('padval').textContent;$('pad').hidden=true;$('pad').classList.remove('pin');padMode='n';if(!save)return;if(pinH(v)===PINH){xlEdit=true;render();setTimeout(()=>{const i=$('xlmail');if(i){i.focus();i.select()}},50)}else toast('Wrong passcode');return}
   if(padMode==='loc'){$('pad').hidden=true;$('pad').classList.remove('lm');padMode='n';return}
   if(save&&padT){padT.value=$('padval').textContent;padT.dispatchEvent(new Event('input',{bubbles:true}))}$('pad').hidden=true;padT=null}
 document.addEventListener('click',e=>{
@@ -615,7 +618,7 @@ document.addEventListener('click',e=>{
     case 'copy':{const t=$('stxt').textContent;navigator.clipboard?.writeText(t).then(()=>toast('Copied'),()=>toast('Copy blocked here. Select the text and copy.'));break}
     case 'saveR':{const r=R();r.saved=Date.now();S.out=S.out.filter(k=>k!==rk());S.out.push(rk());render();showDone(r);if(S.xlmail)mailRound(r);break}
     case 'dmail':mailRound(R());break;
-    case 'xlchg':{if(b.dataset.sure){xlEdit=true;render();setTimeout(()=>{const i=$('xlmail');if(i){i.focus();i.select()}},50)}else{b.dataset.sure=1;b.textContent='Tap again to change';b.classList.add('pk')}break}
+    case 'xlchg':{padMode='pin';padT=null;$('pad').classList.remove('lm');$('pad').classList.add('pin');$('padlocs').hidden=true;$('padval').textContent='';$('padlab').textContent='Enter passcode to change the Excel e-mail';$('pad').hidden=false;break}
     case 'dok':$('done').hidden=true;break;
     case 'layreset':{if(b.dataset.sure){delete S.secs;S.lay={};buildSecs();S.idx=0;save();render();toast('Sections reset')}else{b.dataset.sure=1;b.textContent='Tap again to reset'}break}
     case 'secadd':{editSecs().push({id:'u'+Date.now(),dr:null,k:'M',r:6,e:3,d:[[S.dests[0].n,8]]});buildSecs();save();render();break}
@@ -654,7 +657,7 @@ addEventListener('online',head);addEventListener('offline',head);
 
 function start(data){
   let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-  S=Object.assign(fresh(),saved||{},data&&data.S?data.S:{});
+  S=Object.assign(fresh(),saved||{},data&&data.S?data.S:{});if(!S.xlmail)S.xlmail=XLDEF;
   if(!S.dests||!S.dests.length)S.dests=D0;
   if(S.lay&&Object.keys(S.lay).length&&!S.secs){S.secs=SECS0.map(b=>{const L=S.lay[b.id]||{};return {...b,dr:L.dr!==undefined?L.dr:b.dr,k:L.k||b.k,r:+L.r||b.r,e:L.e!==undefined?+L.e:b.e,d:b.d.map(([n,w],j)=>[n,+(L.w&&L.w[j])||w])}})}
   S.lay={};

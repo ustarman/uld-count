@@ -240,10 +240,11 @@ main{padding-top:6px}
 .grid .c b{text-shadow:0 0 3px var(--halo),0 0 3px var(--halo),0 0 6px var(--halo)}/* numbers stay readable on any colour, day or night (brendon 19 Dec) */
 #next2{background:#d81b60!important;border-color:#d81b60!important;color:#fff!important}/* brendon 12-19: Confirm button deep pink */
 html,body{touch-action:pan-x pan-y}/* brendon 12-19: no pinch zoom, scroll only */
+.ic{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:.4em;flex:none}header h1 .logo{width:1.05em;height:1.05em;margin-right:.35em;vertical-align:-.15em}.pips button .ic{width:1em;height:1em;margin-right:.25em}.go .ic{stroke-width:3}
 </style>
 <script>/* Auto update for the home-screen app (brendon 19 Dec): GitHub Pages is cached for about 10 minutes,
    so on open / return we fetch the page fresh and reload if APPVER changed. Bump APPVER on every release. */
-var APPVER='2026-12-19.19';
+var APPVER='2026-12-19.20';
 (function(){if(!/^https?:/.test(location.protocol))return;
 function check(){fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var APPVER='([^']+)'/);if(m&&m[1]!==APPVER)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}).catch(function(){})}
@@ -258,7 +259,7 @@ apply();mq.addEventListener?mq.addEventListener('change',apply):mq.addListener(a
 </head>
 <body>
 <header>
-  <h1>ULD count</h1>
+  <h1><svg class="ic logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5Z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>ULD count</h1>
   <div class="seg" id="presets"></div>
   <input type="date" id="date" aria-label="Shift date">
   <select id="round" aria-label="Count round"></select>
@@ -379,6 +380,7 @@ function xlPayload(r){const T=totals(r),cm=r.cmt||{},rows=[];
   return {sheet:S.preset==='post'?'Sunday':DAYS[dow(S.date)],roundIndex:S.ri,round:rounds()[S.ri],date:S.date,rows}}
 /* brendon 12-19: confirmation pop-up after Save round */
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));/* Safari pinch zoom off */
+const ICP={"logo": "<path d=\"M21 8l-9-5-9 5v8l9 5 9-5Z\"/><path d=\"M3 8l9 5 9-5M12 13v8\"/>", "count": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18M3 15h18M9 3v18M15 3v18\"/>", "sum": "<rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12h6M9 16h6\"/>", "set": "<path d=\"M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6\"/>", "fill": "<path d=\"M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z\"/>", "erase": "<path d=\"m7 21-4.3-4.3a1 1 0 0 1 0-1.4l10-10a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L13 21M22 21H7M5 11l9 9\"/>", "undo": "<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 0 11H11\"/>", "clr": "<path d=\"M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>", "ok": "<path d=\"M20 6 9 17l-5-5\"/>", "find": "<circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/>", "send": "<path d=\"m22 2-7 20-4-9-9-4Z\"/><path d=\"M22 2 11 13\"/>", "pin": "<path d=\"M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>"};const IC=n=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICP[n]+'</svg>';/* brendon 12-19 icons */
 let xlEdit=false;const XLDEF='byung.yun@auspost.com.au';/* brendon 12-19: default receiver */
 const pinH=v=>{let x=2166136261;for(const c of 'uldcount-salt:'+v){x^=c.charCodeAt(0);x=Math.imul(x,16777619)>>>0}return x.toString(36)},PINH='6ytnej';/* settings passcode (hashed) */
 function showDone(r){const O=order(),miss=O.filter(s=>!r.done[s.id]),T=totals(r),tot=Object.values(T).reduce((a,t)=>a+t.total,0);
@@ -410,7 +412,7 @@ function head(){
   $('round').innerHTML=rounds().map((t,i)=>`<option value="${i}" ${i===S.ri?'selected':''}>Round ${t}</option>`).join('');
   const r=R(),done=Object.keys(r.done).length,all=order().length;
   $('scope').innerHTML=`<b>Today: ${S.preset==='post'?'Whole building':'Dispatch side + Northern Rivers'}</b><span>${done} of ${all} sections done${r.ovf.length?' · '+r.ovf.length+' overflow entries':''}</span><span>${r.saved?'Round saved '+new Date(r.saved).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'Not saved yet'}</span><span class="net">${navigator.onLine?'Online':'Offline'} · ${S.out.length} waiting to upload</span>`;
-  $('tabs').innerHTML=[['count','Count'],['sum','Summary'],['set','Settings']].map(([k,v])=>`<button data-v="${k}" class="${S.view===k?'on':''}">${v}</button>`).join('');
+  $('tabs').innerHTML=[['count','Count'],['sum','Summary'],['set','Settings']].map(([k,v])=>`<button data-v="${k}" class="${S.view===k?'on':''}">${IC(k)}${v}</button>`).join('');
 }
 
 function cellHTML(s,i,c,pv){return cellH(s,i,c,pv).replace(/^(<div[^>]*>)/,m=>kind(s,i)==='ext'&&(i%s.C===0||kind(s,i-1)!=='ext')?m+'<u></u>':m)}
@@ -433,16 +435,16 @@ function viewCount(){
     const ex=lines.map((a,q)=>{const kq=ke+'#'+q;return `<div class="ex"><span class="xlab">${q?'':(s.num?'ULDs':'Additional ULDs')}</span><input type="text" readonly inputmode="none" data-pad="1" id="ex-${s.id}-${j}-${q}" data-ex="${kq}" value="${esc(a.n)}">${(a.loc||q)?`<button class="locb${a.loc?' away':''}" data-xl="${kq}">${esc(a.loc?xlLab(a.loc):'Enter door')}</button>`:''}${q?`<button class="locb" data-rm="${kq}" aria-label="Remove line">&#10005;</button>`:(s.num?'':`<button class="locb more" data-more="${ke}">+ Another place</button>`)}</div>`}).join('');
     const chips=R().ovf.map((o,q)=>o.dest===x[0]?`<button class="chip" data-del="${q}" aria-label="Remove">${esc((+o.n||0)+'@'+locLab(o))} &#10005;</button>`:'').join('');
     return `<div class="row" data-dn="${esc(x[0])}"><span class="dot" style="background:${COLS[j%COLS.length]}"></span><div class="nm">${esc(x[0])}</div><div class="big">${v}</div><div class="exs">${ex}</div>${chips?`<div class="chips">${chips}</div>`:''}${hasCmt()?`<div class="cm"><input type="text" data-cm="${esc(x[0])}" value="${esc((R().cmt||{})[x[0]]||'')}" placeholder="Comment" aria-label="Comment for ${esc(x[0])}"></div>`:''}</div>`}).join('');
-  const all=order().map((x,k)=>`<button data-go="${k}" class="${R().done[x.id]?'done':''} ${k===S.idx?'cur':''}" aria-label="${esc(secTitle(x))}">${esc(pipLab(x))}</button>`).join('');
-  const gridH=s.num?'':`  <div class="modes" role="group" aria-label="Touch mode">${[['fill','Fill (drag)'],['erase','Erase']].map(([k,v])=>`<button data-m="${k}" class="${S.mode===k?'on':''}">${v}</button>`).join('')}<button id="undo">Undo</button><button id="clr">Clear section</button></div>
+  const all=order().map((x,k)=>`<button data-go="${k}" class="${R().done[x.id]?'done':''} ${k===S.idx?'cur':''}" aria-label="${esc(secTitle(x))}">${R().done[x.id]?IC('ok'):''}${esc(pipLab(x))}</button>`).join('');
+  const gridH=s.num?'':`  <div class="modes" role="group" aria-label="Touch mode">${[['fill','Fill (drag)'],['erase','Erase']].map(([k,v])=>`<button data-m="${k}" class="${S.mode===k?'on':''}">${IC(k)}${v}</button>`).join('')}<button id="undo">${IC('undo')}Undo</button><button id="clr">${IC('clr')}Clear section</button></div>
   <div class="gwrap"><div class="gmain"><div class="dests${s.C>8?' many':''}" style="grid-template-columns:repeat(${s.C},minmax(0,1fr));max-width:${s.C*130}px">${bands}</div>
   <div class="grid" id="grid" style="--C:${s.C};grid-template-columns:repeat(${s.C},minmax(0,1fr));max-width:${s.C*130}px">${c.map((_,i)=>cellHTML(s,i,c,pv)).join('')}</div></div><div class="sstrip" aria-hidden="true"><span>⇅</span><span>⇅</span><span>⇅</span></div></div>`;
   return `<div class="count"><section>
-  <div class="sechead"><h2 class="${secTitle(s).length>30?'lg':''}">${esc(secTitle(s))}</h2>${s.w?'<span>'+esc(s.w)+'</span>':''}<button class="go topgo" id="next">${S.idx<order().length-1?'Confirm, next':'Confirm, finish'}</button></div>
+  <div class="sechead"><h2 class="${secTitle(s).length>30?'lg':''}">${esc(secTitle(s))}</h2>${s.w?'<span>'+esc(s.w)+'</span>':''}<button class="go topgo" id="next">${IC('ok')}${S.idx<order().length-1?'Confirm, next':'Confirm, finish'}</button></div>
   ${s.num?'':gridH}
   </section><aside class="side"><div class="tot"><h3>This section</h3>${rows}</div>
   </aside></div>
-  <div class="cnav"><div class="pips"><button class="findb" id="findb">Find</button>${all}</div><button class="go" id="next2">${S.idx<order().length-1?'Confirm, next':'Confirm, finish'}</button></div>`;
+  <div class="cnav"><div class="pips"><button class="findb" id="findb">${IC('find')}Find</button>${all}</div><button class="go" id="next2">${IC('ok')}${S.idx<order().length-1?'Confirm, next':'Confirm, finish'}</button></div>`;
 }
 
 function viewOvf(){
@@ -481,7 +483,7 @@ function viewSum(){
   return `${miss.length?`<div class="warn">Not counted yet: ${miss.map(s=>esc(pipLab(s))).join(', ')}</div>`:''}
   <div class="panel"><h2>Round ${rounds()[S.ri]}</h2><div class="btns" style="margin-bottom:8px"><button data-sv="dest" class="${byD?'on':''}">By destination</button><button data-sv="loc" class="${byD?'':'on'}">By door / location</button></div><p class="note">${byD?'Pink = ULDs outside the usual section, shown first. 40@D31 means 40 ULDs at Door 31.':'Pink = doors and areas outside the usual sections. Use this to send drivers to a door.'}</p><div class="sum">${cards}</div></div>
   <div class="panel"><h3>Other notes</h3><textarea id="memo" placeholder="For example: Amazon returns 11 ULDs">${esc(r.memo)}</textarea>
-  <div class="navbar"><button class="go" id="saveR" style="margin-left:auto">${r.saved?'Save round again':'Save round'}</button></div>
+  <div class="navbar"><button class="go" id="saveR" style="margin-left:auto">${IC('send')}${r.saved?'Save round again':'Save round'}</button></div>
   <p class="note">Saved rounds stay on this iPad, even with no signal. Upload to the SharePoint list and the group email come in the next step.</p></div>`;
 }
 

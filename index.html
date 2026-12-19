@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex, nofollow">
 <title>ULD count</title>
@@ -239,10 +239,11 @@ main{padding-top:6px}
 :root{--halo:light-dark(#ffffff,#000000)}
 .grid .c b{text-shadow:0 0 3px var(--halo),0 0 3px var(--halo),0 0 6px var(--halo)}/* numbers stay readable on any colour, day or night (brendon 19 Dec) */
 #next2{background:#d81b60!important;border-color:#d81b60!important;color:#fff!important}/* brendon 12-19: Confirm button deep pink */
+html,body{touch-action:pan-x pan-y}/* brendon 12-19: no pinch zoom, scroll only */
 </style>
 <script>/* Auto update for the home-screen app (brendon 19 Dec): GitHub Pages is cached for about 10 minutes,
    so on open / return we fetch the page fresh and reload if APPVER changed. Bump APPVER on every release. */
-var APPVER='2026-12-19.17';
+var APPVER='2026-12-19.18';
 (function(){if(!/^https?:/.test(location.protocol))return;
 function check(){fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var APPVER='([^']+)'/);if(m&&m[1]!==APPVER)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}).catch(function(){})}
@@ -377,6 +378,7 @@ function xlPayload(r){const T=totals(r),cm=r.cmt||{},rows=[];
     if(r.done[sec.id]||row.value||row.comment)rows.push(row)}/* skip sections not counted yet, so Excel cells typed by hand stay */
   return {sheet:S.preset==='post'?'Sunday':DAYS[dow(S.date)],roundIndex:S.ri,round:rounds()[S.ri],date:S.date,rows}}
 /* brendon 12-19: confirmation pop-up after Save round */
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));/* Safari pinch zoom off */
 let xlEdit=false;const XLDEF='byung.yun@auspost.com.au';/* brendon 12-19: default receiver */
 const pinH=v=>{let x=2166136261;for(const c of 'uldcount-salt:'+v){x^=c.charCodeAt(0);x=Math.imul(x,16777619)>>>0}return x.toString(36)},PINH='6ytnej';/* settings passcode (hashed) */
 function showDone(r){const O=order(),miss=O.filter(s=>!r.done[s.id]),T=totals(r),tot=Object.values(T).reduce((a,t)=>a+t.total,0);

@@ -274,10 +274,11 @@ main:has(.cnav){padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 .sechead .topgo{top:0;min-height:46px;font-size:17px;padding:0 16px}
 .ex{flex-wrap:wrap}
 }
+.dests .dband.v{writing-mode:horizontal-tb!important;position:relative;display:block}.dests .dband.v>span{position:absolute;left:50%;top:5px;white-space:nowrap;transform-origin:0 0;transform:rotate(90deg) translateY(-50%)}
 </style>
 <script>/* Auto update for the home-screen app (brendon 19 Dec): GitHub Pages is cached for about 10 minutes,
    so on open / return we fetch the page fresh and reload if APPVER changed. Bump APPVER on every release. */
-var APPVER='2026-12-19.27';
+var APPVER='2026-12-19.28';
 (function(){if(!/^https?:/.test(location.protocol))return;
 function check(){fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var APPVER='([^']+)'/);if(m&&m[1]!==APPVER)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}).catch(function(){})}
@@ -464,7 +465,7 @@ function cellH(s,i,c,pv){
 
 function viewCount(){
   const s=sec(),c=cells(s),pr=prevRound(),pv=pr&&pr.cells[s.id];
-  const bands=s.d.map((x,j)=>`<div class="dband" data-sp="${x[2]-x[1]+1}" style="grid-column:${x[1]+1}/${x[2]+2};background:${COLS[j%COLS.length]};color:#fff" title="${esc(x[0])}">${esc(x[0])}</div>`).join('');
+  const bands=s.d.map((x,j)=>`<div class="dband" data-sp="${x[2]-x[1]+1}" style="grid-column:${x[1]+1}/${x[2]+2};background:${COLS[j%COLS.length]};color:#fff" title="${esc(x[0])}"><span>${esc(x[0])}</span></div>`).join('');
   const rows=s.d.map((x,j)=>{const v=secTotal(s,j),k=s.id+'|'+x[0],ke=esc(k);
     const lines=adds(R(),k);if(!lines.length)lines.push({n:'',loc:''});
     const ex=lines.map((a,q)=>{const kq=ke+'#'+q;return `<div class="ex"><span class="xlab">${q?'':(s.num?'ULDs':'Additional ULDs')}</span><input type="text" readonly inputmode="none" data-pad="1" id="ex-${s.id}-${j}-${q}" data-ex="${kq}" value="${esc(a.n)}">${(a.loc||q)?`<button class="locb${a.loc?' away':''}" data-xl="${kq}">${esc(a.loc?xlLab(a.loc):'Enter door')}</button>`:''}${q?`<button class="locb" data-rm="${kq}" aria-label="Remove line">&#10005;</button>`:(s.num?'':`<button class="locb more" data-more="${ke}">+ Another place</button>`)}</div>`}).join('');
@@ -557,9 +558,8 @@ function fitBands(){const B=[...document.querySelectorAll('.dband')];B.forEach(b
   const over=()=>{let m=0;B.forEach(b=>{if(b.scrollWidth>b.clientWidth+1)m=Math.max(m,+b.dataset.sp)});return m};
   let m=over();if(!m)return;B.forEach(b=>{if(+b.dataset.sp<=m)b.classList.add('s')});m=over();if(!m)return;
   B.forEach(b=>{if(+b.dataset.sp<=m){b.classList.remove('s');b.classList.add('v')}});
-  /* iPhone Safari gives vertical text bands no height (orthogonal flow bug): measure the text and set the height ourselves */
-  const cv=fitBands.cv||(fitBands.cv=document.createElement('canvas')),cx=cv.getContext('2d');let h=0;
-  B.forEach(b=>{if(!b.classList.contains('v'))return;const cs=getComputedStyle(b);cx.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;h=Math.max(h,Math.ceil(cx.measureText(b.textContent.trim()).width+parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)+4))});
+  /* vertical names: rotate the text ourselves (iPhone Safari drew writing-mode bands with no height) */
+  let h=0;B.forEach(b=>{if(!b.classList.contains('v'))return;const cs=getComputedStyle(b),t=b.firstElementChild;h=Math.max(h,Math.ceil((t?t.offsetWidth:0)+parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)+2))});
   if(h)B.forEach(b=>{if(b.classList.contains('v'))b.style.height=h+'px'})}
 addEventListener('resize',()=>{if(S&&S.view==='count')fitBands()});
 

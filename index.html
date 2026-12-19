@@ -229,7 +229,7 @@ main{padding-top:6px}
 </style>
 <script>/* Auto update for the home-screen app (brendon 19 Dec): GitHub Pages is cached for about 10 minutes,
    so on open / return we fetch the page fresh and reload if APPVER changed. Bump APPVER on every release. */
-var APPVER='2026-12-19.5';
+var APPVER='2026-12-19.6';
 (function(){if(!/^https?:/.test(location.protocol))return;
 function check(){fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var APPVER='([^']+)'/);if(m&&m[1]!==APPVER)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}).catch(function(){})}
@@ -264,7 +264,7 @@ const COLS=['#00a86b','#e0577d','#2f7fd1','#d39b00','#7b4fc9','#00838f'];
 
 /* Destinations: from the old Dock Count form. type: hub = major hub, small = small delivery centre, metro = not sorted yet, lh = line haul */
 const D0=[
-['Northgate','hub','Brisbane North, Brisbane Gateway'],['Caboolture','small',''],['Burpengary','metro',''],['Clontarf','small',''],['Sunshine Coast','hub','Nambour, Sunshine Coast PF, Sunshine'],['Baringa','metro',''],['Logan City','metro',''],['Yatala','metro',''],['Capalaba','metro',''],['Moreton Bay','metro','Northlakes'],['Narangba','metro',''],['Stafford','small',''],['Virginia','small',''],['Toowong','small',''],['Toowoomba','metro',''],['Murarrie','hub',''],['Darra','metro',''],['Crestmead','metro',''],['Bundamba','metro',''],['Kenmore','metro',''],['Ferny Hills','metro',''],['Brendale','metro',''],['Door 58 (pre-sort)','metro','Door 58'],['Bundall','metro',''],['Arundel','small',''],['Gold Coast','hub','Gold Coast (Arundel PF), GCPF'],['Pinkenba','hub',''],['Tweed Heads Small','small','Tweed Heads Small Parcels, Tweed Heads SP, Tweed Heads S P, TW-S'],['Tweed Heads','small','Tweed Heads Large Parcel, Tweed Heads LP, TW-C'],['Burleigh Heads','small','Burleigh'],['Shein Returns','metro','Shein Return'],['TPG','metro',''],['BNPF','lh','ST Westringia, BNPT'],['Mansfield','small',''],['Tingalpa','metro',''],['Coorparoo','small',''],['Express','hub',''],
+['Northgate','hub','Brisbane North, Brisbane Gateway'],['Caboolture','small',''],['Burpengary','metro',''],['Clontarf','small',''],['Sunshine Coast','hub','Nambour, Sunshine Coast PF, Sunshine'],['Baringa','metro',''],['Logan City','metro',''],['Yatala','metro',''],['Capalaba','metro',''],['Moreton Bay','metro','Northlakes'],['Narangba','metro',''],['Stafford','small',''],['Virginia','small',''],['Toowong','small',''],['Toowoomba','metro',''],['Murarrie','hub',''],['Darra','metro',''],['Crestmead','metro',''],['Bundamba','metro',''],['Kenmore','metro',''],['Ferny Hills','metro',''],['Brendale','metro',''],['Door 58 (pre-sort)','metro','Door 58'],['Bundall','metro',''],['Arundel','small',''],['Gold Coast','hub','Gold Coast (Arundel PF), GCPF'],['Pinkenba','hub',''],['Tweed Heads Small','small','Tweed Heads Small Parcels, Tweed Heads SP, Tweed Heads S P, TW-S'],['Tweed Heads','small','Tweed Heads Large Parcel, Tweed Heads LP, TW-C'],['Burleigh Heads','small','Burleigh'],['Shein Returns','metro','Shein Return'],['BNPF','lh','ST Westringia, BNPT'],['Mansfield','small',''],['Tingalpa','metro',''],['Coorparoo','small',''],['Express','hub',''],
 ['Door 39 (pre-sort)','lh','Door 39'],['Bundaberg','lh',''],['Maryborough','lh',''],['Hervey Bay','lh',''],['Sydney','lh',''],['Kemps Creek','lh',''],['Perth','lh','WA'],['Darwin','lh',''],['Melbourne','lh','Victoria, VIC'],['Adelaide','lh','SA, South Australia'],['Cairns','lh',''],['Townsville','lh',''],['Mackay','lh',''],['Rockhampton','lh',''],['Gladstone','lh',''],['Northern Rivers (Casino)','lh','Casino, Northern Rivers, Casino (Northern Rivers)']
 ].map(([n,t,a])=>({n,t,a}));
 
@@ -275,7 +275,7 @@ const SECS0=[
 {id:'g2',dr:60,k:'M',r:6,e:3,d:[['Pinkenba',8]]},
 {id:'g3',dr:60,k:'M',r:6,e:3,d:[['Gold Coast',8]]},
 {id:'p58',dr:58,nm:'Pre-sort',num:1,k:'M',r:1,e:0,d:[['Door 58 (pre-sort)',1]]},
-{id:'g4',dr:57,k:'M',r:6,e:3,d:[['TPG',1],['Shein Returns',1],['Brendale',1],['Darra',1],['Ferny Hills',1],['Kenmore',1],['Crestmead',2]]},
+{id:'g4',dr:57,k:'M',r:6,e:3,d:[['Ferny Hills',2],['Shein Returns',1],['Brendale',1],['Darra',1],['Kenmore',1],['Crestmead',2]]},
 {id:'g5',dr:56,k:'M',r:6,e:3,d:[['Bundamba',8]]},
 {id:'g6',dr:55,k:'M',r:6,e:3,d:[['Murarrie',8]]},
 {id:'g7',dr:54,k:'M',r:6,e:3,d:[['Toowoomba',8]]},
@@ -637,11 +637,11 @@ function start(data){
   if(!S.dests||!S.dests.length)S.dests=D0;
   if(S.lay&&Object.keys(S.lay).length&&!S.secs){S.secs=SECS0.map(b=>{const L=S.lay[b.id]||{};return {...b,dr:L.dr!==undefined?L.dr:b.dr,k:L.k||b.k,r:+L.r||b.r,e:L.e!==undefined?+L.e:b.e,d:b.d.map(([n,w],j)=>[n,+(L.w&&L.w[j])||w])}})}
   S.lay={};
-  if(S.secsVer!==2){delete S.secs;S.secsVer=2}/* new Line haul split 18 Dec: old saved layouts are replaced */
+  if(S.secsVer!==3){delete S.secs;S.secsVer=3}/* v3 19 Dec: TPG removed, Ferny Hills 2 lines first in Door 57 *//* new Line haul split 18 Dec: old saved layouts are replaced */
   if(S.secs)S.secs.forEach(b=>b.d.forEach(x=>{if(x[0]==='BNPT')x[0]='BNPF'}));
   if(S.secs){const g=S.secs.find(b=>b.id==='g4');if(g&&!S.g4swap){const a=g.d.findIndex(x=>x[0]==='Crestmead'),c=g.d.findIndex(x=>x[0]==='Shein Returns');if(a>=0&&c>=0&&a<c){const t=g.d[a];g.d[a]=g.d[c];g.d[c]=t}}S.g4swap=1}
   buildSecs();
-  S.dests=S.dests.filter(x=>!['Burleigh','Tweed Heads SP','Tweed Heads LP','Tweed Heads Small Parcels','Tweed Heads Large Parcel','Nambour','Casino (Northern Rivers)','SA','Victoria','BNPT','ST Westringia'].includes(x.n));
+  S.dests=S.dests.filter(x=>!['Burleigh','Tweed Heads SP','Tweed Heads LP','Tweed Heads Small Parcels','Tweed Heads Large Parcel','Nambour','Casino (Northern Rivers)','SA','Victoria','BNPT','ST Westringia','TPG'].includes(x.n));
   for(const d0 of D0)if(!S.dests.some(x=>x.n===d0.n||(x.a||'').split(',').map(z=>z.trim()).includes(d0.n)))S.dests.push(d0);
   if(S.idx>=order().length)S.idx=0;
   if(S.mode==='x')S.mode='fill';

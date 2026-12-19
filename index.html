@@ -259,7 +259,7 @@ body.hopen header .seg{display:flex;width:100%;order:5}
 body.hopen header #date,body.hopen header #round{display:block;order:6}
 nav.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
 .modes{display:flex;gap:4px}.modes button{flex:1 1 auto;padding:0 6px;font-size:13px;min-height:42px}.modes .ic{margin-right:.2em}
-.dests .dband{font-size:12px!important;padding:4px 4px 6px 8px!important}/* brendon 12-19: names not stuck to the left edge */
+.dests .dband{font-size:12px!important;padding:4px 4px 6px!important}/* brendon 12-19: names not stuck to the left edge */
 .dests .dband.s{font-size:11px!important}
 .dests .dband.v{font-size:11px!important;padding:4px 2px 6px!important}
 .cnav{flex-wrap:nowrap;gap:6px}
@@ -275,10 +275,11 @@ main:has(.cnav){padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 .ex{flex-wrap:wrap}
 }
 .dests .dband.v{writing-mode:horizontal-tb!important;position:relative;display:block}.dests .dband.v>span{position:absolute;left:50%;top:5px;white-space:nowrap;transform-origin:0 0;transform:rotate(90deg) translateY(-50%)}
+.dests .dband:not(.v){justify-content:center;text-align:center}/* brendon 12-19: names centred over their lines */
 </style>
 <script>/* Auto update for the home-screen app (brendon 19 Dec): GitHub Pages is cached for about 10 minutes,
    so on open / return we fetch the page fresh and reload if APPVER changed. Bump APPVER on every release. */
-var APPVER='2026-12-19.29';
+var APPVER='2026-12-19.30';
 (function(){if(!/^https?:/.test(location.protocol))return;
 function check(){fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var APPVER='([^']+)'/);if(m&&m[1]!==APPVER)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}).catch(function(){})}

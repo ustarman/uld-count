@@ -244,10 +244,11 @@ nav.tabs button,.modes button,.go{white-space:nowrap}@media(max-width:600px){nav
 .ic{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:.4em;flex:none}header h1 .logo{width:1.05em;height:1.05em;margin-right:.35em;vertical-align:-.15em}.pips button .ic{width:1em;height:1em;margin-right:.25em}.go .ic{stroke-width:3}
 .sechead{flex-wrap:nowrap;align-items:flex-start}.sechead h2{flex:1 1 auto;min-width:0}.sechead .topgo{flex:none}/* brendon 12-19: long titles wrap beside the Confirm button, never under it */
 .sechead h2.xl{font-size:clamp(18px,1.9vw,22px)}/* very long titles (Door 60-1) */
+#done .dic{width:76px;height:76px;margin:0 auto 8px;color:var(--em)}#done .dic.dwarn{color:#e08a00}#done .dic svg{width:100%;height:100%}/* brendon 12-19: line icons, not the filled ! circle */
 </style>
 <script>/* Auto update for the home-screen app (brendon 19 Dec): GitHub Pages is cached for about 10 minutes,
    so on open / return we fetch the page fresh and reload if APPVER changed. Bump APPVER on every release. */
-var APPVER='2026-12-19.24';
+var APPVER='2026-12-19.25';
 (function(){if(!/^https?:/.test(location.protocol))return;
 function check(){fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var APPVER='([^']+)'/);if(m&&m[1]!==APPVER)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}).catch(function(){})}
@@ -387,7 +388,7 @@ const ICP={"logo": "<path d=\"M21 8l-9-5-9 5v8l9 5 9-5Z\"/><path d=\"M3 8l9 5 9-
 let xlEdit=false;const XLDEF='byung.yun@auspost.com.au';/* brendon 12-19: default receiver */
 const pinH=v=>{let x=2166136261;for(const c of 'uldcount-salt:'+v){x^=c.charCodeAt(0);x=Math.imul(x,16777619)>>>0}return x.toString(36)},PINH='6ytnej';/* settings passcode (hashed) */
 function showDone(r){const O=order(),miss=O.filter(s=>!r.done[s.id]),T=totals(r),tot=Object.values(T).reduce((a,t)=>a+t.total,0);
-  $('donebox').innerHTML=`<div class="ck${miss.length?' warn':''}">${miss.length?'!':'&#10003;'}</div><h3>Round ${rounds()[S.ri]} saved</h3><div class="dl">${S.date.split('-').reverse().join('/')} · ${PRESETS[S.preset]}</div><div class="dl"><b>${O.length-miss.length} of ${O.length}</b> sections confirmed</div>${miss.length?`<div class="miss">Not confirmed: ${miss.slice(0,4).map(pipLab).join(', ')}${miss.length>4?` and ${miss.length-4} more`:''}</div>`:''}<div class="dl">Total ULDs: <b>${tot}</b></div><div class="nx" id="dnx">${S.xlmail?'Next: send the e-mail to update Excel.':'Excel e-mail is not set. Set it in Settings.'}</div><div class="bt">${S.xlmail?'<button id="dmail" class="go">Send e-mail</button><button id="dok">Close</button>':'<button id="dok" class="go">OK</button>'}</div></div>`;
+  $('donebox').innerHTML=`<div class="dic${miss.length?' dwarn':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${miss.length?'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/>':'<circle cx="12" cy="12" r="10"/><path d="m8 12.5 2.7 2.7L16.5 9"/>'}</svg></div><h3>Round ${rounds()[S.ri]} saved</h3><div class="dl">${S.date.split('-').reverse().join('/')} · ${PRESETS[S.preset]}</div><div class="dl"><b>${O.length-miss.length} of ${O.length}</b> sections confirmed</div>${miss.length?`<div class="miss">Not confirmed: ${miss.slice(0,4).map(pipLab).join(', ')}${miss.length>4?` and ${miss.length-4} more`:''}</div>`:''}<div class="dl">Total ULDs: <b>${tot}</b></div><div class="nx" id="dnx">${S.xlmail?'Next: send the e-mail to update Excel.':'Excel e-mail is not set. Set it in Settings.'}</div><div class="bt">${S.xlmail?'<button id="dmail" class="go">Send e-mail</button><button id="dok">Close</button>':'<button id="dok" class="go">OK</button>'}</div></div>`;
   $('done').hidden=false}
 function mailRound(r){const P=xlPayload(r),sub=`DockCount-Automation - ${P.sheet} ${P.round} - ${S.date.split('-').reverse().join('/')}`;
   const body=summaryText(r,totals(r))+'\n\nULD-DATA-START\n'+(({rows,...h})=>JSON.stringify(h).slice(0,-1)+',"rows":[\n'+rows.map(({app,...z})=>JSON.stringify(z)).join(',\n')+'\n]}')(P)/* one row per line so e-mail line wrapping does not cut the JSON */+'\nULD-DATA-END';

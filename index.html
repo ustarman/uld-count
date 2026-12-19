@@ -229,7 +229,7 @@ main{padding-top:6px}
 </style>
 <script>/* Auto update for the home-screen app (brendon 19 Dec): GitHub Pages is cached for about 10 minutes,
    so on open / return we fetch the page fresh and reload if APPVER changed. Bump APPVER on every release. */
-var APPVER='2026-12-19.6';
+var APPVER='2026-12-19.7';
 (function(){if(!/^https?:/.test(location.protocol))return;
 function check(){fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var APPVER='([^']+)'/);if(m&&m[1]!==APPVER)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}).catch(function(){})}
@@ -295,7 +295,7 @@ const SECS0=[
 {id:'h36b',dr:36,k:'L',r:6,e:3,ee:[1,2,3,3,3,3,3,3],d:[['Maryborough',2,[6,5]],['Bundaberg',3,4],['Caboolture',3,4]]},
 {id:'h35a',dr:35,k:'L',r:4,e:3,d:[['BNPF',2],['Northgate',3],['Burpengary',3]]},
 {id:'h35',dr:35,k:'L',r:4,e:3,d:[['Clontarf',2],['Logan City',2],['Yatala',2],['Capalaba',2]]},
-{id:'cas',dr:33,nm:'Northern Rivers (Casino)',k:'L',r:6,e:3,w:'Receive side',d:[['Northern Rivers (Casino)',2]]}
+{id:'cas',dr:33,nm:'Northern Rivers (Casino)',k:'L',r:6,e:3,w:'Receive side',d:[['Northern Rivers (Casino)',3]]}
 ];
 let SECS=[];
 /* Section layout: S.secs (edited in Settings) or SECS0. Each: {id,dr,k,r,e,w,d:[[name,lines]]} */
@@ -637,7 +637,7 @@ function start(data){
   if(!S.dests||!S.dests.length)S.dests=D0;
   if(S.lay&&Object.keys(S.lay).length&&!S.secs){S.secs=SECS0.map(b=>{const L=S.lay[b.id]||{};return {...b,dr:L.dr!==undefined?L.dr:b.dr,k:L.k||b.k,r:+L.r||b.r,e:L.e!==undefined?+L.e:b.e,d:b.d.map(([n,w],j)=>[n,+(L.w&&L.w[j])||w])}})}
   S.lay={};
-  if(S.secsVer!==3){delete S.secs;S.secsVer=3}/* v3 19 Dec: TPG removed, Ferny Hills 2 lines first in Door 57 *//* new Line haul split 18 Dec: old saved layouts are replaced */
+  if(S.secsVer!==4){delete S.secs;S.secsVer=4}/* v4 19 Dec: Northern Rivers 3 lines *//* v3 19 Dec: TPG removed, Ferny Hills 2 lines first in Door 57 *//* new Line haul split 18 Dec: old saved layouts are replaced */
   if(S.secs)S.secs.forEach(b=>b.d.forEach(x=>{if(x[0]==='BNPT')x[0]='BNPF'}));
   if(S.secs){const g=S.secs.find(b=>b.id==='g4');if(g&&!S.g4swap){const a=g.d.findIndex(x=>x[0]==='Crestmead'),c=g.d.findIndex(x=>x[0]==='Shein Returns');if(a>=0&&c>=0&&a<c){const t=g.d[a];g.d[a]=g.d[c];g.d[c]=t}}S.g4swap=1}
   buildSecs();

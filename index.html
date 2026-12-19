@@ -243,7 +243,7 @@ html,body{touch-action:pan-x pan-y}/* brendon 12-19: no pinch zoom, scroll only 
 </style>
 <script>/* Auto update for the home-screen app (brendon 19 Dec): GitHub Pages is cached for about 10 minutes,
    so on open / return we fetch the page fresh and reload if APPVER changed. Bump APPVER on every release. */
-var APPVER='2026-12-19.18';
+var APPVER='2026-12-19.19';
 (function(){if(!/^https?:/.test(location.protocol))return;
 function check(){fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var APPVER='([^']+)'/);if(m&&m[1]!==APPVER)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}).catch(function(){})}
@@ -420,7 +420,7 @@ function cellH(s,i,c,pv){
   const t=c[i],j=destAt(s,i),col=COLS[j%COLS.length],f2=(maxT(s,i)===2?' f2':'')+(kd==='ext'?' ext':'');
   if(j<0)return `<div class="c x" data-i="${i}" data-na="1">not set</div>`;
   if(t<0)return `<div class="c x${f2}" data-i="${i}">not used</div>`;
-  if(t===0&&pv&&pv[i]>0)return `<div class="c ghost${f2}" data-i="${i}"><b>${pv[i]}</b></div>`;
+  /* brendon 12-19: never show last round's numbers */
   if(t===0)return `<div class="c${f2}" data-i="${i}"></div>`;
   return `<div class="c${f2}" data-i="${i}"><i style="height:${t/4*100}%;background:${col}"></i><b>${t}</b></div>`;
 }

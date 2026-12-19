@@ -230,7 +230,7 @@ main{padding-top:6px}
 .gwrap{display:flex;gap:8px;align-items:stretch}.gmain{flex:1;min-width:0}
 /* scroll strip: a finger here scrolls the page, never fills cells (brendon 19 Dec) */
 .sstrip{flex:none;width:34px;border-radius:10px;background:var(--card);border:1px solid var(--line);touch-action:pan-y;display:flex;flex-direction:column;justify-content:space-around;align-items:center;color:var(--mute);font-size:20px;user-select:none;-webkit-user-select:none}
-.sechead .topgo{margin-left:auto;align-self:center;min-height:56px;font-size:20px;padding:0 24px}
+.sechead .topgo{margin-left:auto;align-self:center;position:relative;top:-15px;/* brendon 12-19: 15px higher */min-height:56px;font-size:20px;padding:0 24px}
 /* Confirm sits top right (brendon 19 Dec: less scrolling); phones keep it in the fixed bottom bar */
 #next2{display:none}
 @media(max-width:600px){.sechead .topgo{display:none}#next2{display:block}}
@@ -241,7 +241,7 @@ main{padding-top:6px}
 </style>
 <script>/* Auto update for the home-screen app (brendon 19 Dec): GitHub Pages is cached for about 10 minutes,
    so on open / return we fetch the page fresh and reload if APPVER changed. Bump APPVER on every release. */
-var APPVER='2026-12-19.14';
+var APPVER='2026-12-19.15';
 (function(){if(!/^https?:/.test(location.protocol))return;
 function check(){fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var APPVER='([^']+)'/);if(m&&m[1]!==APPVER)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}).catch(function(){})}
@@ -435,7 +435,7 @@ function viewCount(){
   <div class="gwrap"><div class="gmain"><div class="dests${s.C>8?' many':''}" style="grid-template-columns:repeat(${s.C},minmax(0,1fr));max-width:${s.C*130}px">${bands}</div>
   <div class="grid" id="grid" style="--C:${s.C};grid-template-columns:repeat(${s.C},minmax(0,1fr));max-width:${s.C*130}px">${c.map((_,i)=>cellHTML(s,i,c,pv)).join('')}</div></div><div class="sstrip" aria-hidden="true"><span>⇅</span><span>⇅</span><span>⇅</span></div></div>`;
   return `<div class="count"><section>
-  <div class="sechead"><h2 class="${secTitle(s).length>30?'lg':''}">${esc(secTitle(s))}</h2><span>${s.k==='M'?'Metro':'Line haul'}${s.w?' · '+esc(s.w):''}</span><button class="go topgo" id="next">${S.idx<order().length-1?'Confirm, next':'Confirm, finish'}</button></div>
+  <div class="sechead"><h2 class="${secTitle(s).length>30?'lg':''}">${esc(secTitle(s))}</h2>${s.w?'<span>'+esc(s.w)+'</span>':''}<button class="go topgo" id="next">${S.idx<order().length-1?'Confirm, next':'Confirm, finish'}</button></div>
   ${s.num?'':gridH}
   </section><aside class="side"><div class="tot"><h3>This section</h3>${rows}</div>
   </aside></div>

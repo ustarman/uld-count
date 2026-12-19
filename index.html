@@ -240,11 +240,12 @@ main{padding-top:6px}
 .grid .c b{text-shadow:0 0 3px var(--halo),0 0 3px var(--halo),0 0 6px var(--halo)}/* numbers stay readable on any colour, day or night (brendon 19 Dec) */
 #next2{background:#d81b60!important;border-color:#d81b60!important;color:#fff!important}/* brendon 12-19: Confirm button deep pink */
 html,body{touch-action:pan-x pan-y}/* brendon 12-19: no pinch zoom, scroll only */
+nav.tabs button,.modes button,.go{white-space:nowrap}@media(max-width:600px){nav.tabs .ic,.modes .ic{margin-right:.25em}}
 .ic{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:.4em;flex:none}header h1 .logo{width:1.05em;height:1.05em;margin-right:.35em;vertical-align:-.15em}.pips button .ic{width:1em;height:1em;margin-right:.25em}.go .ic{stroke-width:3}
 </style>
 <script>/* Auto update for the home-screen app (brendon 19 Dec): GitHub Pages is cached for about 10 minutes,
    so on open / return we fetch the page fresh and reload if APPVER changed. Bump APPVER on every release. */
-var APPVER='2026-12-19.20';
+var APPVER='2026-12-19.21';
 (function(){if(!/^https?:/.test(location.protocol))return;
 function check(){fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var APPVER='([^']+)'/);if(m&&m[1]!==APPVER)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}).catch(function(){})}

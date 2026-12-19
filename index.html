@@ -241,7 +241,7 @@ main{padding-top:6px}
 </style>
 <script>/* Auto update for the home-screen app (brendon 19 Dec): GitHub Pages is cached for about 10 minutes,
    so on open / return we fetch the page fresh and reload if APPVER changed. Bump APPVER on every release. */
-var APPVER='2026-12-19.12';
+var APPVER='2026-12-19.13';
 (function(){if(!/^https?:/.test(location.protocol))return;
 function check(){fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var APPVER='([^']+)'/);if(m&&m[1]!==APPVER)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}).catch(function(){})}
@@ -495,7 +495,7 @@ function viewSet(){
   return `<div class="panel"><h2>Destinations</h2>
   <div class="scroll"><table><thead><tr><th>Name</th></tr></thead><tbody id="dtab">${rows}</tbody></table></div></div>
   <div class="panel"><h2>Sections</h2><p class="note">In walking order. Destinations go left to right. Lines = how many lines each destination uses. Spots per line = places inside the yellow line; dashed spots are extra places at the back.</p><div class="list">${secs}</div><div class="navbar"><button id="secadd">+ Add section</button><button id="layreset" class="pk">Reset to dock survey</button></div></div>
-  <p class="note">App version ${esc(window.APPVER||'')}</p><div class="panel"><h3>Excel update</h3><p class="note">Save round opens an e-mail to this address. Press Send and the weekly Dock Count Excel is updated.</p>${S.xlmail&&!xlEdit?`<div class="xllock"><span>&#128274; <b>${esc(S.xlmail)}</b></span><button id="xlchg">Change</button></div><p class="note">Locked. Changing it needs the passcode. A wrong address means Excel is not updated.</p>`:`<input id="xlmail" type="email" placeholder="E-mail address" value="${esc(S.xlmail||'')}" style="width:min(420px,100%)">`}</div>
+  <p class="note">App version ${esc(window.APPVER||'')}</p><div class="panel"><h3>Excel update</h3><p class="note">Save round opens an e-mail to this address. Press Send and the weekly Dock Count Excel is updated.</p>${S.xlmail&&!xlEdit?`<div class="xllock"><span>&#128274; <b>${esc(S.xlmail)}</b></span><button id="xlchg">Change</button></div>`:`<input id="xlmail" type="email" placeholder="E-mail address" value="${esc(S.xlmail||'')}" style="width:min(420px,100%)">`}</div>
   <div class="panel"><h3>Data on this iPad</h3><div class="navbar"><button id="wipe" class="pk">Delete all saved counts</button></div></div>`;
 }
 

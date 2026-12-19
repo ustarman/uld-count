@@ -277,7 +277,7 @@ main:has(.cnav){padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 </style>
 <script>/* Auto update for the home-screen app (brendon 19 Dec): GitHub Pages is cached for about 10 minutes,
    so on open / return we fetch the page fresh and reload if APPVER changed. Bump APPVER on every release. */
-var APPVER='2026-12-19.26';
+var APPVER='2026-12-19.27';
 (function(){if(!/^https?:/.test(location.protocol))return;
 function check(){fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var APPVER='([^']+)'/);if(m&&m[1]!==APPVER)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}).catch(function(){})}
@@ -553,10 +553,14 @@ function render(){
   fitBands();save();
 }
 /* names stay flat; only a band too narrow for a word turns vertical */
-function fitBands(){const B=[...document.querySelectorAll('.dband')];B.forEach(b=>b.classList.remove('v','s'));
+function fitBands(){const B=[...document.querySelectorAll('.dband')];B.forEach(b=>{b.classList.remove('v','s');b.style.height=''});
   const over=()=>{let m=0;B.forEach(b=>{if(b.scrollWidth>b.clientWidth+1)m=Math.max(m,+b.dataset.sp)});return m};
   let m=over();if(!m)return;B.forEach(b=>{if(+b.dataset.sp<=m)b.classList.add('s')});m=over();if(!m)return;
-  B.forEach(b=>{if(+b.dataset.sp<=m){b.classList.remove('s');b.classList.add('v')}})}
+  B.forEach(b=>{if(+b.dataset.sp<=m){b.classList.remove('s');b.classList.add('v')}});
+  /* iPhone Safari gives vertical text bands no height (orthogonal flow bug): measure the text and set the height ourselves */
+  const cv=fitBands.cv||(fitBands.cv=document.createElement('canvas')),cx=cv.getContext('2d');let h=0;
+  B.forEach(b=>{if(!b.classList.contains('v'))return;const cs=getComputedStyle(b);cx.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;h=Math.max(h,Math.ceil(cx.measureText(b.textContent.trim()).width+parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)+4))});
+  if(h)B.forEach(b=>{if(b.classList.contains('v'))b.style.height=h+'px'})}
 addEventListener('resize',()=>{if(S&&S.view==='count')fitBands()});
 
 let toastT;

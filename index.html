@@ -242,10 +242,11 @@ main{padding-top:6px}
 html,body{touch-action:pan-x pan-y}/* brendon 12-19: no pinch zoom, scroll only */
 nav.tabs button,.modes button,.go{white-space:nowrap}@media(max-width:600px){nav.tabs .ic,.modes .ic{margin-right:.25em}}
 .ic{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:.4em;flex:none}header h1 .logo{width:1.05em;height:1.05em;margin-right:.35em;vertical-align:-.15em}.pips button .ic{width:1em;height:1em;margin-right:.25em}.go .ic{stroke-width:3}
+.sechead{flex-wrap:nowrap;align-items:flex-start}.sechead h2{flex:1 1 auto;min-width:0}.sechead .topgo{flex:none}/* brendon 12-19: long titles wrap beside the Confirm button, never under it */
 </style>
 <script>/* Auto update for the home-screen app (brendon 19 Dec): GitHub Pages is cached for about 10 minutes,
    so on open / return we fetch the page fresh and reload if APPVER changed. Bump APPVER on every release. */
-var APPVER='2026-12-19.21';
+var APPVER='2026-12-19.22';
 (function(){if(!/^https?:/.test(location.protocol))return;
 function check(){fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var APPVER='([^']+)'/);if(m&&m[1]!==APPVER)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}).catch(function(){})}

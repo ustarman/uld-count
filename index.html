@@ -276,10 +276,15 @@ main:has(.cnav){padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 }
 .dests .dband.v{writing-mode:horizontal-tb!important;position:relative;display:block}.dests .dband.v>span{position:absolute;left:50%;top:5px;white-space:nowrap;transform-origin:0 0;transform:rotate(90deg) translateY(-50%)}
 .dests .dband:not(.v){justify-content:center;text-align:center}/* brendon 12-19: names centred over their lines */
+@media(prefers-color-scheme:dark){
+button:not(.on):not(.go):not(.pk):not(.done):not(.findb):not(.when),.ex input,.sstrip{background:#22362d;border:1px solid #4f7464;color:#e8f4ee}
+header .seg button:not(.on){background:transparent!important;border:0!important;color:#fff!important}
+.panel .ex input,#xlmail,textarea{border-color:#4f7464}
+}/* brendon 12-20: night mode buttons must stand out */
 </style>
 <script>/* Auto update for the home-screen app (brendon 19 Dec): GitHub Pages is cached for about 10 minutes,
    so on open / return we fetch the page fresh and reload if APPVER changed. Bump APPVER on every release. */
-var APPVER='2026-12-19.30';
+var APPVER='2026-12-20.1';
 (function(){if(!/^https?:/.test(location.protocol))return;
 function check(){fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var APPVER='([^']+)'/);if(m&&m[1]!==APPVER)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}).catch(function(){})}

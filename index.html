@@ -281,10 +281,14 @@ button:not(.on):not(.go):not(.pk):not(.done):not(.findb):not(.when),.ex input,.s
 header .seg button:not(.on){background:transparent!important;border:0!important;color:#fff!important}
 .panel .ex input,#xlmail,textarea{border-color:#4f7464}
 }/* brendon 12-20: night mode buttons must stand out */
+@media(prefers-color-scheme:light){
+button:not(.on):not(.go):not(.pk):not(.done):not(.findb):not(.when),.ex input,.sstrip{background:#eef3f0;border:1px solid #a9bbb2;color:#0b0f0d}
+header .seg button:not(.on){background:transparent!important;border:0!important;color:#fff!important}
+}/* brendon 12-20: day mode buttons need an edge too */
 </style>
 <script>/* Auto update for the home-screen app (brendon 19 Dec): GitHub Pages is cached for about 10 minutes,
    so on open / return we fetch the page fresh and reload if APPVER changed. Bump APPVER on every release. */
-var APPVER='2026-12-20.1';
+var APPVER='2026-12-20.2';
 (function(){if(!/^https?:/.test(location.protocol))return;
 function check(){fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var APPVER='([^']+)'/);if(m&&m[1]!==APPVER)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}).catch(function(){})}

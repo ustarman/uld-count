@@ -288,7 +288,7 @@ header .seg button:not(.on){background:transparent!important;border:0!important;
 </style>
 <script>/* Auto update for the home-screen app (brendon 19 Dec): GitHub Pages is cached for about 10 minutes,
    so on open / return we fetch the page fresh and reload if APPVER changed. Bump APPVER on every release. */
-var APPVER='2026-12-22.3';
+var APPVER='2026-12-22.4';
 (function(){if(!/^https?:/.test(location.protocol))return;
 function check(){fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var APPVER='([^']+)'/);if(m&&m[1]!==APPVER)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}).catch(function(){})}
@@ -428,7 +428,7 @@ const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturda
 function xlPayload(r){const T=totals(r),cm=r.cmt||{},rows=[];
   for(const sec of SECS)for(const x of sec.d){const n=x[0];if(XLSKIP.includes(n)||rows.some(z=>z.app===n))continue;const t=T[n],base=t?t.parts.filter(p=>!p.of).reduce((a,p)=>a+p.v,0):0,ex=t?t.parts.filter(p=>p.of).map(partTxt):[];
     const d=S.dests.find(z=>z.n===n),al=(d&&d.a?d.a.split(','):[]).map(z=>z.trim()).filter(Boolean);
-    const row={app:n,names:XL[n]||XL[al.find(a=>XL[a])]||[n.toUpperCase()],value:ex.length?[base||null,...ex].filter(Boolean).join('/')/* brendon 12-22: no spaces, fits the cell */:base};
+    const row={app:n,names:XL[n]||XL[al.find(a=>XL[a])]||[n.toUpperCase()],value:ex.length?(base?base+'/':'')+ex.join(', ')/* brendon 12-22: 28/80@D33, 120@D1 */:base};
     if(hasCmt())row.comment=(cm[n]||'').trim();
     if(r.done[sec.id]||row.value||row.comment)rows.push(row)}/* skip sections not counted yet, so Excel cells typed by hand stay */
   const SR={normal:RNORM,sat:RSAT,post:RSUN}[sheetPreset()];return {sheet:xlSheet(),roundIndex:SR.indexOf(rounds()[S.ri]),round:rounds()[S.ri],date:S.date,rows}}

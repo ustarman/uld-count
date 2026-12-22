@@ -288,7 +288,7 @@ header .seg button:not(.on){background:transparent!important;border:0!important;
 </style>
 <script>/* Auto update for the home-screen app (brendon 19 Dec): GitHub Pages is cached for about 10 minutes,
    so on open / return we fetch the page fresh and reload if APPVER changed. Bump APPVER on every release. */
-var APPVER='2026-12-22.5';
+var APPVER='2026-12-22.6';
 (function(){if(!/^https?:/.test(location.protocol))return;
 function check(){fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var APPVER='([^']+)'/);if(m&&m[1]!==APPVER)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}).catch(function(){})}
@@ -430,7 +430,7 @@ function xlPayload(r){const T=totals(r),cm=r.cmt||{},pr=r.pre||{},rows=[];
   for(const sec of SECS)for(const x of sec.d){const n=x[0];if(XLSKIP.includes(n)||rows.some(z=>z.app===n))continue;const t=T[n],base=t?t.parts.filter(p=>!p.of).reduce((a,p)=>a+p.v,0):0,ex=t?t.parts.filter(p=>p.of).map(partTxt):[];
     const d=S.dests.find(z=>z.n===n),al=(d&&d.a?d.a.split(','):[]).map(z=>z.trim()).filter(Boolean);
     const row={app:n,names:XL[n]||XL[al.find(a=>XL[a])]||[n.toUpperCase()],value:ex.length?(base?base+'/':'')+ex.join(', ')/* brendon 12-22: 28/80@D33, 120@D1 */:base};
-    if(hasCmt())row.comment=(cm[n]||'').trim();
+    if(hasCmt()&&(cm[n]||'').trim())row.comment=cm[n].trim();/* brendon 12-22: empty comment not sent, hand-typed Excel comment stays */
     if(hasPre()&&String(pr[n]||'').trim()!=='')row.preloaded=+String(pr[n]).trim()||String(pr[n]).trim();/* only when typed: empty never clears Excel */
     if(!r.done[sec.id]&&!row.value&&row.preloaded!==undefined)delete row.value;/* only Preloaded typed: leave the count cell alone */
     if(r.done[sec.id]||row.value||row.comment||row.preloaded!==undefined)rows.push(row)}/* skip sections not counted yet, so Excel cells typed by hand stay */

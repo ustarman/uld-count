@@ -37,7 +37,7 @@ main{padding:12px max(16px,2vw,env(safe-area-inset-right)) 24px max(16px,2vw,env
 @media(max-width:860px){.count{grid-template-columns:minmax(0,1fr)}}
 .sechead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:8px}
 .sechead h2{font-size:clamp(28px,3.4vw,42px);line-height:1.05;margin:0;font-weight:800}
-.row .cm{grid-column:2/-1;margin-top:6px}.row .cm input{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line,#ccc);border-radius:10px;box-sizing:border-box}
+.row .cm{grid-column:2/-1;margin-top:6px}.row .cm.pre label{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut,#667)}.row .cm.pre input{width:110px;text-align:center;font-weight:700}.row .cm input{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line,#ccc);border-radius:10px;box-sizing:border-box}
 .sechead h2.lg{font-size:clamp(20px,2.4vw,30px)}
 .sechead span{color:var(--mute)}
 .modes{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
@@ -288,7 +288,7 @@ header .seg button:not(.on){background:transparent!important;border:0!important;
 </style>
 <script>/* Auto update for the home-screen app (brendon 19 Dec): GitHub Pages is cached for about 10 minutes,
    so on open / return we fetch the page fresh and reload if APPVER changed. Bump APPVER on every release. */
-var APPVER='2026-12-22.4';
+var APPVER='2026-12-22.5';
 (function(){if(!/^https?:/.test(location.protocol))return;
 function check(){fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var APPVER='([^']+)'/);if(m&&m[1]!==APPVER)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}).catch(function(){})}
@@ -373,7 +373,7 @@ function renameDest(i,v){const o=S.dests[i].n;v=v.trim();
   if(!v||v===o||S.dests.some(x=>x.n===v)){if(v&&v!==o)toast('That name is already used');render();return}
   S.dests[i].n=v;S.dests[i].a=[S.dests[i].a,o].filter(Boolean).join(', ');
   editSecs().forEach(b=>b.d.forEach(x=>{if(x[0]===o)x[0]=v}));
-  for(const r of Object.values(S.R)){if(r.adds)for(const k of Object.keys(r.adds)){const[id,n]=k.split('|');if(n===o){r.adds[id+'|'+v]=r.adds[k];delete r.adds[k]}}(r.ovf||[]).forEach(e=>{if(e.dest===o)e.dest=v});if(r.cmt&&r.cmt[o]!==undefined){r.cmt[v]=r.cmt[o];delete r.cmt[o]}}
+  for(const r of Object.values(S.R)){if(r.adds)for(const k of Object.keys(r.adds)){const[id,n]=k.split('|');if(n===o){r.adds[id+'|'+v]=r.adds[k];delete r.adds[k]}}(r.ovf||[]).forEach(e=>{if(e.dest===o)e.dest=v});if(r.cmt&&r.cmt[o]!==undefined){r.cmt[v]=r.cmt[o];delete r.cmt[o]}if(r.pre&&r.pre[o]!==undefined){r.pre[v]=r.pre[o];delete r.pre[o]}}
   if(S.ovf.dest===o)S.ovf.dest=v;buildSecs();save();render();toast('Renamed')}
 const pipLab=s=>{if(s.nm)return s.dr?(s.nm==='Pre-sort'?`Door ${s.dr} pre-sort`:`Door ${s.dr}`):s.nm;if(!s.dr)return s.n;const same=SECS.filter(x=>!x.nm&&x.dr==s.dr);return same.length>1?`Door ${s.dr}-${same.indexOf(s)+1}`:`Door ${s.dr}`};
 const NCs=s=>s.C*(s.T||s.r+s.e);
@@ -394,6 +394,7 @@ const RSUN=['08:00','12:00','14:00','16:00','18:00','20:00','22:00','00:00','02:
 /* Rounds that have a Comments column in the weekly Dock Count sheet */
 const CMT={normal:['04:30','06:00'],sat:['04:30','06:00'],post:['14:00','04:30','06:00']};
 const hasCmt=()=>CMT[S.preset].includes(rounds()[S.ri]);
+const hasPre=()=>S.preset==='post'&&rounds()[S.ri]==='08:00';/* brendon 12-22: Sunday 08:00 has a Preloaded column */
 const rounds=()=>S.preset==='post'?RSUN:S.preset==='sat'?RSAT:RNORM;
 /* brendon 12-22: the Excel sheet comes from the date; its columns must come from that sheet's own round list */
 const xlSheet=()=>S.preset==='post'?'Sunday':DAYS[dow(S.date)];
@@ -425,12 +426,14 @@ const partTxt=p=>p.v+'@'+shortLab(p.lab);
 const XL={'Tweed Heads Small':['TWEED HEADS Small Parcels','TWEED HEADS S P'],'Tweed Heads':['TWEED HEADS Large Parcel','TWEED HEADS L P'],'Sunshine Coast':['SCPF'],'Burleigh Heads':['BURLEIGH'],'Shein Returns':['SHEIN RETURNS','SHEIN'],'Gold Coast':['GOLD COAST'],'Northern Rivers (Casino)':['CASINO'],'Door 58 (pre-sort)':['DOOR 58'],'Door 39 (pre-sort)':['DOOR 39'],'BNPF':['BNPF','ST WESTRINGIA']};
 const XLSKIP=['TPG'];/* counted in app, no Excel row (brendon 12-18) */
 const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-function xlPayload(r){const T=totals(r),cm=r.cmt||{},rows=[];
+function xlPayload(r){const T=totals(r),cm=r.cmt||{},pr=r.pre||{},rows=[];
   for(const sec of SECS)for(const x of sec.d){const n=x[0];if(XLSKIP.includes(n)||rows.some(z=>z.app===n))continue;const t=T[n],base=t?t.parts.filter(p=>!p.of).reduce((a,p)=>a+p.v,0):0,ex=t?t.parts.filter(p=>p.of).map(partTxt):[];
     const d=S.dests.find(z=>z.n===n),al=(d&&d.a?d.a.split(','):[]).map(z=>z.trim()).filter(Boolean);
     const row={app:n,names:XL[n]||XL[al.find(a=>XL[a])]||[n.toUpperCase()],value:ex.length?(base?base+'/':'')+ex.join(', ')/* brendon 12-22: 28/80@D33, 120@D1 */:base};
     if(hasCmt())row.comment=(cm[n]||'').trim();
-    if(r.done[sec.id]||row.value||row.comment)rows.push(row)}/* skip sections not counted yet, so Excel cells typed by hand stay */
+    if(hasPre()&&String(pr[n]||'').trim()!=='')row.preloaded=+String(pr[n]).trim()||String(pr[n]).trim();/* only when typed: empty never clears Excel */
+    if(!r.done[sec.id]&&!row.value&&row.preloaded!==undefined)delete row.value;/* only Preloaded typed: leave the count cell alone */
+    if(r.done[sec.id]||row.value||row.comment||row.preloaded!==undefined)rows.push(row)}/* skip sections not counted yet, so Excel cells typed by hand stay */
   const SR={normal:RNORM,sat:RSAT,post:RSUN}[sheetPreset()];return {sheet:xlSheet(),roundIndex:SR.indexOf(rounds()[S.ri]),round:rounds()[S.ri],date:S.date,rows}}
 /* brendon 12-19: confirmation pop-up after Save round */
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));/* Safari pinch zoom off */
@@ -490,7 +493,7 @@ function viewCount(){
     const lines=adds(R(),k);if(!lines.length)lines.push({n:'',loc:''});
     const ex=lines.map((a,q)=>{const kq=ke+'#'+q;return `<div class="ex"><span class="xlab">${q?'':(s.num?'ULDs':'Additional ULDs')}</span><input type="text" readonly inputmode="none" data-pad="1" id="ex-${s.id}-${j}-${q}" data-ex="${kq}" value="${esc(a.n)}">${(a.loc||q)?`<button class="locb${a.loc?' away':''}" data-xl="${kq}">${esc(a.loc?xlLab(a.loc):'Enter door')}</button>`:''}${q?`<button class="locb" data-rm="${kq}" aria-label="Remove line">&#10005;</button>`:(s.num?'':`<button class="locb more" data-more="${ke}">+ Another place</button>`)}</div>`}).join('');
     const chips=R().ovf.map((o,q)=>o.dest===x[0]?`<button class="chip" data-del="${q}" aria-label="Remove">${esc((+o.n||0)+'@'+locLab(o))} &#10005;</button>`:'').join('');
-    return `<div class="row" data-dn="${esc(x[0])}"><span class="dot" style="background:${COLS[j%COLS.length]}"></span><div class="nm">${esc(x[0])}</div><div class="big">${v}</div><div class="exs">${ex}</div>${chips?`<div class="chips">${chips}</div>`:''}${hasCmt()?`<div class="cm"><input type="text" data-cm="${esc(x[0])}" value="${esc((R().cmt||{})[x[0]]||'')}" placeholder="Comment" aria-label="Comment for ${esc(x[0])}"></div>`:''}</div>`}).join('');
+    return `<div class="row" data-dn="${esc(x[0])}"><span class="dot" style="background:${COLS[j%COLS.length]}"></span><div class="nm">${esc(x[0])}</div><div class="big">${v}</div><div class="exs">${ex}</div>${chips?`<div class="chips">${chips}</div>`:''}${hasCmt()?`<div class="cm"><input type="text" data-cm="${esc(x[0])}" value="${esc((R().cmt||{})[x[0]]||'')}" placeholder="Comment" aria-label="Comment for ${esc(x[0])}"></div>`:''}${hasPre()?`<div class="cm pre"><label>Preloaded<input type="text" inputmode="numeric" pattern="[0-9]*" data-pre="${esc(x[0])}" value="${esc((R().pre||{})[x[0]]||'')}" placeholder="" aria-label="Preloaded for ${esc(x[0])}"></label></div>`:''}</div>`}).join('');
   const all=order().map((x,k)=>`<button data-go="${k}" class="${R().done[x.id]?'done':''} ${k===S.idx?'cur':''}" aria-label="${esc(secTitle(x))}">${R().done[x.id]?IC('ok'):''}${esc(pipLab(x))}</button>`).join('');
   const gridH=s.num?'':`  <div class="modes" role="group" aria-label="Touch mode">${[['fill','Fill (drag)'],['erase','Erase']].map(([k,v])=>`<button data-m="${k}" class="${S.mode===k?'on':''}">${IC(k)}${v}</button>`).join('')}<button id="undo">${IC('undo')}Undo</button><button id="clr">${IC('clr')}Clear section</button></div>
   <div class="gwrap"><div class="gmain"><div class="dests${s.C>8?' many':''}" style="grid-template-columns:repeat(${s.C},minmax(0,1fr));max-width:${s.C*130}px">${bands}</div>
@@ -522,8 +525,9 @@ function viewOvf(){
 function summaryText(r,T){
   const L=[`ULD count ${S.date.split('-').reverse().join('/')} ${rounds()[S.ri]} (${PRESETS[S.preset]})`,''];
   const names=Object.keys(T).sort((a,b)=>(T[b].of-T[a].of)||ordIdx(a)-ordIdx(b));
-  const cm=r.cmt||{};for(const n of names){const t=T[n];L.push(`${n}: ${t.total}`+(t.parts.length>1||t.of?' ('+t.parts.map(partTxt).join(', ')+')':'')+((cm[n]||'').trim()?' - '+cm[n].trim():''))}
+  const cm=r.cmt||{},pr=r.pre||{};for(const n of names){const t=T[n];L.push(`${n}: ${t.total}`+(String(pr[n]||'').trim()&&hasPre()?' (Preloaded '+pr[n]+')':'')+(t.parts.length>1||t.of?' ('+t.parts.map(partTxt).join(', ')+')':'')+((cm[n]||'').trim()?' - '+cm[n].trim():''))}
   for(const n of Object.keys(cm))if(!T[n]&&cm[n].trim())L.push(`${n}: 0 - ${cm[n].trim()}`);
+  if(hasPre())for(const n of Object.keys(pr))if(!T[n]&&String(pr[n]).trim())L.push(`${n}: 0 (Preloaded ${pr[n]})`);
   const tot=names.reduce((a,n)=>a+T[n].total,0);L.push('','Total: '+tot);
   const ov=byLoc(T).filter(g=>g.of);if(ov.length){L.push('','Outside usual sections:');for(const g of ov)L.push(`${g.lab}: `+g.items.map(x=>x.n+' '+x.v).join(', '))}
   if(r.memo.trim())L.push('Note: '+r.memo.trim());
@@ -697,6 +701,7 @@ document.addEventListener('input',e=>{
   if(t.id==='memo'){R().memo=t.value;save();return}
   if(t.id==='xlmail'){S.xlmail=t.value.trim();save();return}
   if(d.cm!==undefined){const r=R();r.cmt=r.cmt||{};r.cmt[d.cm]=t.value;save();return}
+  if(d.pre!==undefined){const r=R();r.pre=r.pre||{};r.pre[d.pre]=t.value.replace(/[^0-9]/g,'');if(t.value!==r.pre[d.pre])t.value=r.pre[d.pre];save();return}
   if(d.da){S.dests[+d.da].a=t.value;save();return}
   if(t.id==='dfind'||t.id==='ofind'){const q=t.value.trim().toLowerCase();
     if(t.id==='dfind')for(const tr of $('dtab').rows)tr.hidden=q&&!tr.dataset.q.includes(q);

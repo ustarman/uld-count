@@ -288,7 +288,7 @@ header .seg button:not(.on){background:transparent!important;border:0!important;
 </style>
 <script>/* Auto update for the home-screen app (brendon 19 Dec): GitHub Pages is cached for about 10 minutes,
    so on open / return we fetch the page fresh and reload if APPVER changed. Bump APPVER on every release. */
-var APPVER='2026-12-20.2';
+var APPVER='2026-12-22.2';
 (function(){if(!/^https?:/.test(location.protocol))return;
 function check(){fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var APPVER='([^']+)'/);if(m&&m[1]!==APPVER)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}).catch(function(){})}
@@ -395,6 +395,14 @@ const RSUN=['08:00','12:00','14:00','16:00','18:00','20:00','22:00','00:00','02:
 const CMT={normal:['04:30','06:00'],sat:['04:30','06:00'],post:['14:00','04:30','06:00']};
 const hasCmt=()=>CMT[S.preset].includes(rounds()[S.ri]);
 const rounds=()=>S.preset==='post'?RSUN:S.preset==='sat'?RSAT:RNORM;
+/* brendon 12-22: the Excel sheet comes from the date; its columns must come from that sheet's own round list */
+const xlSheet=()=>S.preset==='post'?'Sunday':DAYS[dow(S.date)];
+const sheetPreset=()=>{const sh=xlSheet();return sh==='Sunday'?'post':sh==='Saturday'?'sat':'normal'};
+const presetWrong=()=>sheetPreset()!==S.preset;
+/* the shift that is on now: before 07:00 the night shift still belongs to yesterday */
+const shiftDate=()=>{const d=new Date();if(d.getHours()<7)d.setDate(d.getDate()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const nearRound=()=>{const m=t=>{const[h,mi]=t.split(':').map(Number);return (h<7?h+24:h)*60+mi},d=new Date(),now=m(d.getHours()+':'+d.getMinutes());let bi=0,bd=1e9;rounds().forEach((t,i)=>{const x=Math.abs(m(t)-now);if(x<bd){bd=x;bi=i}});return bi};
+function syncShift(){const sd=shiftDate();if(S.date!==sd){S.date=sd;S.preset=dayPreset(sd);S.ri=nearRound();S.idx=0;return true}return false}
 const rk=()=>S.date+'#'+S.preset+'#'+S.ri;
 const R=()=>S.R[rk()]||(S.R[rk()]={cells:{},extra:{},done:{},ovf:[],memo:'',saved:0});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -411,7 +419,8 @@ const cells=s=>pad(R().cells[s.id]||(R().cells[s.id]=Array(NCs(s)).fill(0)),s);
 
 /* totals per destination: {name:{sec:{id:n},parts:[{label,n}],total}} */
 const locLab=o=>o.loc==='rcv'?'D'+o.door:o.loc==='sun'?'Sun Con':'Inside';
-const partTxt=p=>p.v+'@'+p.lab;
+const shortLab=l=>{const m=/^Door (\d+)/.exec(l);return m?'D'+m[1]:l};/* brendon 12-22: 172@D60, not 172@Door 60-2 */
+const partTxt=p=>p.v+'@'+shortLab(p.lab);
 /* Excel: names used in column A of the weekly Dock Count sheets (default = app name in capitals) */
 const XL={'Tweed Heads Small':['TWEED HEADS Small Parcels','TWEED HEADS S P'],'Tweed Heads':['TWEED HEADS Large Parcel','TWEED HEADS L P'],'Sunshine Coast':['SCPF'],'Burleigh Heads':['BURLEIGH'],'Shein Returns':['SHEIN RETURNS','SHEIN'],'Gold Coast':['GOLD COAST'],'Northern Rivers (Casino)':['CASINO'],'Door 58 (pre-sort)':['DOOR 58'],'Door 39 (pre-sort)':['DOOR 39'],'BNPF':['BNPF','ST WESTRINGIA']};
 const XLSKIP=['TPG'];/* counted in app, no Excel row (brendon 12-18) */
@@ -422,16 +431,17 @@ function xlPayload(r){const T=totals(r),cm=r.cmt||{},rows=[];
     const row={app:n,names:XL[n]||XL[al.find(a=>XL[a])]||[n.toUpperCase()],value:ex.length?[base||null,...ex].filter(Boolean).join(' / '):base};
     if(hasCmt())row.comment=(cm[n]||'').trim();
     if(r.done[sec.id]||row.value||row.comment)rows.push(row)}/* skip sections not counted yet, so Excel cells typed by hand stay */
-  return {sheet:S.preset==='post'?'Sunday':DAYS[dow(S.date)],roundIndex:S.ri,round:rounds()[S.ri],date:S.date,rows}}
+  const SR={normal:RNORM,sat:RSAT,post:RSUN}[sheetPreset()];return {sheet:xlSheet(),roundIndex:SR.indexOf(rounds()[S.ri]),round:rounds()[S.ri],date:S.date,rows}}
 /* brendon 12-19: confirmation pop-up after Save round */
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));/* Safari pinch zoom off */
 const ICP={"logo": "<path d=\"M21 8l-9-5-9 5v8l9 5 9-5Z\"/><path d=\"M3 8l9 5 9-5M12 13v8\"/>", "count": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18M3 15h18M9 3v18M15 3v18\"/>", "sum": "<rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12h6M9 16h6\"/>", "set": "<path d=\"M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6\"/>", "fill": "<path d=\"M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z\"/>", "erase": "<path d=\"m7 21-4.3-4.3a1 1 0 0 1 0-1.4l10-10a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L13 21M22 21H7M5 11l9 9\"/>", "undo": "<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 0 11H11\"/>", "clr": "<path d=\"M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>", "ok": "<path d=\"M20 6 9 17l-5-5\"/>", "find": "<circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/>", "send": "<path d=\"m22 2-7 20-4-9-9-4Z\"/><path d=\"M22 2 11 13\"/>", "pin": "<path d=\"M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>"};const IC=n=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICP[n]+'</svg>';/* brendon 12-19 icons */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S&&syncShift()){save();render();toast('New shift: '+DAYS[dow(S.date)]+' '+rounds()[S.ri])}});/* app left open overnight */
 let xlEdit=false;const XLDEF='byung.yun@auspost.com.au';/* brendon 12-19: default receiver */
 const pinH=v=>{let x=2166136261;for(const c of 'uldcount-salt:'+v){x^=c.charCodeAt(0);x=Math.imul(x,16777619)>>>0}return x.toString(36)},PINH='6ytnej';/* settings passcode (hashed) */
 function showDone(r){const O=order(),miss=O.filter(s=>!r.done[s.id]),T=totals(r),tot=Object.values(T).reduce((a,t)=>a+t.total,0);
-  $('donebox').innerHTML=`<div class="dic${miss.length?' dwarn':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${miss.length?'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/>':'<circle cx="12" cy="12" r="10"/><path d="m8 12.5 2.7 2.7L16.5 9"/>'}</svg></div><h3>Round ${rounds()[S.ri]} saved</h3><div class="dl">${S.date.split('-').reverse().join('/')} · ${PRESETS[S.preset]}</div><div class="dl"><b>${O.length-miss.length} of ${O.length}</b> sections confirmed</div>${miss.length?`<div class="miss">Not confirmed: ${miss.slice(0,4).map(pipLab).join(', ')}${miss.length>4?` and ${miss.length-4} more`:''}</div>`:''}<div class="dl">Total ULDs: <b>${tot}</b></div><div class="nx" id="dnx">${S.xlmail?'Next: send the e-mail to update Excel.':'Excel e-mail is not set. Set it in Settings.'}</div><div class="bt">${S.xlmail?'<button id="dmail" class="go">Send e-mail</button><button id="dok">Close</button>':'<button id="dok" class="go">OK</button>'}</div></div>`;
+  $('donebox').innerHTML=`<div class="dic${miss.length?' dwarn':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${miss.length?'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/>':'<circle cx="12" cy="12" r="10"/><path d="m8 12.5 2.7 2.7L16.5 9"/>'}</svg></div><h3>Round ${rounds()[S.ri]} saved</h3><div class="dl">${S.date.split('-').reverse().join('/')} · ${PRESETS[S.preset]}</div><div class="dl"><b>${O.length-miss.length} of ${O.length}</b> sections confirmed</div>${miss.length?`<div class="miss">Not confirmed: ${miss.slice(0,4).map(pipLab).join(', ')}${miss.length>4?` and ${miss.length-4} more`:''}</div>`:''}<div class="dl">Total ULDs: <b>${tot}</b></div><div class="nx" id="dnx">${presetWrong()?`<b style="color:var(--bad)">${DAYS[dow(S.date)]} is a ${PRESETS[sheetPreset()]} count, but ${PRESETS[S.preset]} times are selected. Choose ${PRESETS[sheetPreset()]} at the top, then save again.</b>`:S.xlmail?'Next: send the e-mail to update Excel.':'Excel e-mail is not set. Set it in Settings.'}</div><div class="bt">${S.xlmail&&!presetWrong()?'<button id="dmail" class="go">Send e-mail</button><button id="dok">Close</button>':'<button id="dok" class="go">OK</button>'}</div></div>`;
   $('done').hidden=false}
-function mailRound(r){const P=xlPayload(r),sub=`DockCount-Automation - ${P.sheet} ${P.round} - ${S.date.split('-').reverse().join('/')}`;
+function mailRound(r){if(presetWrong()){toast('Choose '+PRESETS[sheetPreset()]+' at the top first');return}const P=xlPayload(r),sub=`DockCount-Automation - ${P.sheet} ${P.round} - ${S.date.split('-').reverse().join('/')}`;
   const body=summaryText(r,totals(r))+'\n\nULD-DATA-START\n'+(({rows,...h})=>JSON.stringify(h).slice(0,-1)+',"rows":[\n'+rows.map(({app,...z})=>JSON.stringify(z)).join(',\n')+'\n]}')(P)/* one row per line so e-mail line wrapping does not cut the JSON */+'\nULD-DATA-END';
   const a=document.createElement('a');a.href='mailto:'+encodeURIComponent(S.xlmail)+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body);a.target='_top';document.body.appendChild(a);a.click();a.remove()}
 /* group by location: [{lab,of,total,items:[{n,v}]}] */
@@ -710,7 +720,7 @@ addEventListener('online',head);addEventListener('offline',head);
 
 function start(data){
   let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-  S=Object.assign(fresh(),saved||{},data&&data.S?data.S:{});if(!S.xlmail)S.xlmail=XLDEF;
+  S=Object.assign(fresh(),saved||{},data&&data.S?data.S:{});if(!S.xlmail)S.xlmail=XLDEF;syncShift();
   if(!S.dests||!S.dests.length)S.dests=D0;
   if(S.lay&&Object.keys(S.lay).length&&!S.secs){S.secs=SECS0.map(b=>{const L=S.lay[b.id]||{};return {...b,dr:L.dr!==undefined?L.dr:b.dr,k:L.k||b.k,r:+L.r||b.r,e:L.e!==undefined?+L.e:b.e,d:b.d.map(([n,w],j)=>[n,+(L.w&&L.w[j])||w])}})}
   S.lay={};
